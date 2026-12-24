@@ -1,0 +1,61 @@
+{
+  "settings": {
+    "brand": "Professional Portfolio · Sample"
+  },
+  "profile": {
+    "name": "Digital Creator",
+    "description": "A sample profile showcasing graphic design, digital products, and website development.",
+    "experience": "3+ years",
+    "availability": "Available for new projects",
+    "skills": ["Graphic Design", "UI/UX Design", "Website Development", "Content Editing"],
+    "history": [
+      {"title": "Freelance Creative Designer", "period": "2022 – present"},
+      {"title": "Freelance Web Developer", "period": "2021 – 2022"}
+    ]
+  },
+  "profileAlt": "Sample profile portrait",
+  "items": {
+    "Kaos Premium Custom": {
+      "title": "Premium Custom T-Shirt",
+      "description": "A comfortable, durable T-shirt made from combed cotton.",
+      "details": "Sizes S–XXL. The design can be customized."
+    },
+    "Paket Template Desain Grafis": {
+      "title": "Graphic Design Template Pack",
+      "description": "Professional design templates for promotions, businesses, and social media.",
+      "details": "Templates for feed posts, stories, posters, and digital promotions."
+    },
+    "Jasa Pembuatan Website": {
+      "title": "Website Development",
+      "description": "Modern, responsive websites built for your business.",
+      "details": "Consultation, responsive design, development, and a user guide."
+    },
+    "Topi Custom Bordir": {
+      "title": "Custom Embroidered Cap",
+      "description": "A twill cap embroidered with your design.",
+      "details": "Adjustable back strap, with a choice of colors and embroidery placement."
+    },
+    "UI Kit Website Modern": {
+      "title": "Modern Website UI Kit",
+      "description": "Interface components that speed up website design.",
+      "details": "Components, page patterns, and a guide for working in Figma."
+    },
+    "Jasa Desain Branding": {
+      "title": "Brand Identity Design",
+      "description": "Visual identities for businesses, products, and marketing materials.",
+      "details": "Logo, color palette, typography, and visual identity guidelines."
+    },
+    "Paket Website UMKM · Contoh": {
+      "title": "Small Business Website Package · Sample",
+      "description": "A sample website package to introduce your business and showcase its products. Open the gallery for more views, or select Pay via QRIS to preview the payment popup.",
+      "details": "Includes a responsive layout, product catalog, and content management. The link and credentials in the Demo section are examples."
+    },
+    "Konsultasi Website · Contoh": {
+      "title": "Website Consultation · Sample",
+      "description": "Discuss your website needs and scope before requesting a quote.",
+      "details": "The price is hidden. The WhatsApp button opens a message to request a quote.",
+      "technologies": ["Responsive Design", "PHP"],
+      "order_message": "Hello, I would like a quote for {product}."
+    }
+  }
+}

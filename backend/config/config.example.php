@@ -1,0 +1,15 @@
+<?php
+declare(strict_types=1);
+
+// Simpan salinan di luar document root dengan nama portfolio-config.php.
+return [
+    'dsn' => 'mysql:host=localhost;dbname=CPANELUSER_portofolio;charset=utf8mb4',
+    'db_user' => 'CPANELUSER_portofolio',
+    'db_password' => '',
+    'storage_dir' => '/home/CPANELUSER/portfolio-storage',
+    'secure_cookies' => true,
+    // Salin hash SHA-256 token acak untuk instalasi pertama tanpa Terminal.
+    'setup_token_hash' => '',
+    // Kunci acak privat minimal 32 karakter untuk enkripsi kredensial pembayaran.
+    'payment_encryption_key' => '',
+];
