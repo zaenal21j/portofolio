@@ -1,0 +1,35 @@
+name: Deploy portfolio to ICON
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: icon-production
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_PORTFOLIO_STATIC: 'true'
+      - name: Upload static site over FTPS
+        env:
+          ICON_FTPS_USER: ${{ secrets.ICON_FTPS_USER }}
+          ICON_FTPS_PASSWORD: ${{ secrets.ICON_FTPS_PASSWORD }}
+        run: python3 scripts/deploy-icon.py
