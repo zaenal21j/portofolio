@@ -10,11 +10,21 @@
   background: none;
   box-shadow: none;
   padding: 0;
-  gap: .55rem;
-  font-size: clamp(.9rem, 1.15vw, 1.05rem);
+  gap: clamp(.55rem, 1vw, .85rem);
+  font-size: clamp(.92rem, 1.25vw, 1.18rem);
   font-weight: 600;
+  line-height: 1.25;
 }
-.portfolio-site .site-header .public-brand > svg { width: 22px; }
+.portfolio-site .site-header .public-brand > :is(svg, .brand-image) {
+  width: clamp(42px, 4vw, 56px);
+  height: clamp(42px, 4vw, 56px);
+}
+.portfolio-site .site-header .public-brand > svg {
+  padding: 9px;
+  border: 1px solid var(--accent-border);
+  border-radius: 13px;
+  background: #fff;
+}
 .portfolio-site .site-header .language-switch {
   margin-inline-start: auto;
   background: #fff;
@@ -33,6 +43,7 @@
   font-size: clamp(1.75rem, 2.8vw, 2.75rem);
   line-height: 1.18;
   letter-spacing: -.035em;
+  text-wrap: balance;
 }
 .portfolio-site .slider-block .hero-heading em { color: var(--blue-dark); }
 .portfolio-site .slider-block .hero-heading p {
@@ -41,6 +52,7 @@
   margin-top: .5rem;
   max-width: 52ch;
   line-height: 1.55;
+  text-wrap: pretty;
 }
 .portfolio-site .slider-block .category-tabs {
   justify-content: flex-start;
@@ -101,6 +113,18 @@
 }
 .portfolio-site .slider-block .slide-side { height: 85%; }
 .portfolio-site .slider-block .slide-copy { padding: clamp(.7rem, 1.1vw, 1.1rem); }
+.portfolio-site .slider-block .slide-copy h2 {
+  font-size: clamp(1rem, 1.3vw, 1.35rem);
+  font-weight: 600;
+  line-height: 1.35;
+  letter-spacing: -.015em;
+}
+.portfolio-site .slider-block .slide-copy h2 button {
+  display: block;
+  width: 100%;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
 .portfolio-site .slider-block .slide-actions { margin-top: .6rem; }
 @media (max-width: 1020px) {
   .portfolio-site .slider-block .slide-current { width: min(65%, 510px); }
