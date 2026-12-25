@@ -164,8 +164,7 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
           </button>
           <div className="slide-copy">
             <h2><button type="button" onClick={() => onDetail(current)}>{current.title}</button></h2>
-            <p>{current.description}</p>
-            <div className="slide-actions"><ItemPrice item={current} />
+            <div className="slide-actions">{!current.hide_price && <ItemPrice item={current} />}
               <ItemOrder number={number} item={current} /></div>
           </div>
         </motion.article>

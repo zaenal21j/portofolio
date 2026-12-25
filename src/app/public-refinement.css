@@ -75,3 +75,36 @@
   .portfolio-site .site-header .language-switch { margin-inline-start: 0; }
   .portfolio-site .slider-block .filter-key { padding-inline: .55rem; }
 }
+
+/* Keep the featured image square and preserve the entire source image. */
+.portfolio-site .slider-block .coverflow {
+  height: auto;
+  padding-block: .4rem .6rem;
+}
+.portfolio-site .slider-block .slide-current {
+  width: min(59%, 510px);
+  height: auto;
+  grid-template-rows: auto auto;
+}
+.portfolio-site .slider-block .slide-image-button {
+  height: auto;
+  aspect-ratio: 1;
+  background: var(--accent-surface);
+}
+.portfolio-site .slider-block .slide-picture {
+  width: 100%;
+  height: 100%;
+}
+.portfolio-site .slider-block .slide-picture img {
+  object-fit: contain;
+  object-position: center;
+}
+.portfolio-site .slider-block .slide-side { height: 85%; }
+.portfolio-site .slider-block .slide-copy { padding: clamp(.7rem, 1.1vw, 1.1rem); }
+.portfolio-site .slider-block .slide-actions { margin-top: .6rem; }
+@media (max-width: 1020px) {
+  .portfolio-site .slider-block .slide-current { width: min(65%, 510px); }
+}
+@media (max-width: 680px) {
+  .portfolio-site .slider-block .slide-current { width: 80%; }
+}
