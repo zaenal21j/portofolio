@@ -135,7 +135,7 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
     }}>
     <div className="hero-heading">
       <span className="hero-icon"><Sparkles size={26} aria-hidden="true" /></span>
-      <div><h1>{language === 'en' ? 'Featured ' : 'Produk '}<em>{language === 'en' ? 'Products' : 'Unggulan'}</em></h1><p>{t('Pilihan terbaik dari koleksi produk, karya digital, dan layanan jasa saya.')}</p></div>
+      <div><h1>{language === 'en' ? 'Featured ' : 'Produk '}<em>{language === 'en' ? 'Products' : 'Unggulan'}</em></h1></div>
     </div>
     <CategoryFilter filter={filter} onChange={value => { setFilter(value); setSelectedId(undefined); }}
       scope="slider-category" animate={animate} />
