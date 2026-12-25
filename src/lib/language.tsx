@@ -6,6 +6,10 @@ import { ApiError, errorMessage } from './api';
 export type Language = 'id' | 'en';
 
 const english = {
+  'Akun demo': 'Demo account',
+  'Email untuk menerima akun demo': 'Email address for demo access',
+  'Kirim akun demo lewat email': 'Email me the demo accounts',
+  'Email akses demo sudah dikirim. Cek kotak masuk dan folder spam.': 'Demo access was sent. Check your inbox and spam folder.',
   'Beranda': 'Home',
   'Tentang Saya': 'About Me',
   'Katalog Karya': 'Portfolio',

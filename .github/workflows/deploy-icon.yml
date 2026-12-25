@@ -27,8 +27,13 @@ jobs:
       - run: npm test
       - run: npm run build
         env:
-          NEXT_PUBLIC_PORTFOLIO_STATIC: 'true'
-      - name: Upload static site over FTPS
+          NEXT_PUBLIC_PORTFOLIO_STATIC: ${{ vars.ICON_BACKEND_ENABLED == 'true' && 'false' || 'true' }}
+      - name: Include PHP API when backend is ready
+        if: vars.ICON_BACKEND_ENABLED == 'true'
+        run: |
+          mkdir -p out/api
+          cp -R backend/api/. out/api/
+      - name: Upload site over FTPS
         env:
           ICON_FTPS_USER: ${{ secrets.ICON_FTPS_USER }}
           ICON_FTPS_PASSWORD: ${{ secrets.ICON_FTPS_PASSWORD }}

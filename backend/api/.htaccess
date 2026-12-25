@@ -1,6 +1,6 @@
 Options -Indexes -MultiViews
 DirectoryIndex index.php
 RewriteEngine On
-RewriteRule ^(?:bootstrap|auth|content|media|sumopod)\.php$ - [F,L,NC]
+RewriteRule ^(?:bootstrap|auth|content|media|sumopod|demo-access)\.php$ - [F,L,NC]
 RewriteRule ^index\.php$ - [L]
 RewriteRule ^ index.php [L,QSA]

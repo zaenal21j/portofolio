@@ -82,6 +82,7 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
   const [image, setImage] = useState<ImageRef | null>(existing?.image ?? null);
   const [gallery, setGallery] = useState(item?.gallery ?? []);
   const [qris, setQris] = useState(item?.qris ?? null);
+  const [demoAccounts, setDemoAccounts] = useState(item?.demo_accounts ?? []);
   const [hiddenPrice, setHiddenPrice] = useState(item?.hide_price ?? false);
   const [orderMode, setOrderMode] = useState<OrderMode>(item?.order_mode ?? (editor.category === 'service' ? 'consultation' : 'whatsapp'));
   const adLink = item?.status === 'published' ? new URL('/?iklan=' + item.id, window.location.origin).href : '';
@@ -97,7 +98,7 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
     const fields = new FormData(event.currentTarget);
     const body = {
       ...Object.fromEntries(fields), english: readEnglish(fields, englishDefinitions), media_id: fieldId(image),
-      ...(isItem ? { gallery_ids: gallery.map(photo => photo.id), qris_media_id: fieldId(qris), hide_price: hiddenPrice, order_mode: orderMode } : {}),
+      ...(isItem ? { demo_accounts: demoAccounts, gallery_ids: gallery.map(photo => photo.id), qris_media_id: fieldId(qris), hide_price: hiddenPrice, order_mode: orderMode } : {}),
     };
     try {
       await api('admin/' + mode + (existing ? '/' + existing.id : ''), { body, method: existing ? 'PUT' : 'POST' });
@@ -168,7 +169,20 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
           <label>Username demo<input name="demo_username" maxLength={120} defaultValue={item?.demo_username} /></label>
           <label>Password demo<input name="demo_password" maxLength={120} defaultValue={item?.demo_password} /></label>
         </div>
-        <p className="muted">Akun demo ditampilkan kepada pengunjung. Gunakan akun khusus demo.</p>
+        <label>Cara membagikan akun<select name="demo_access" defaultValue={item?.demo_access ?? 'direct'}>
+          <option value="direct">Tampilkan langsung</option><option value="email">Kirim via email</option>
+        </select></label>
+        {demoAccounts.map((account, index) => <div className="admin-fields" key={index}>
+          {(['label', 'username', 'password'] as const).map(field => <label key={field}>
+            {{ label: 'Peran akun', username: 'Username tambahan', password: 'Password tambahan' }[field]}
+            <input value={account[field]} required={field !== 'label'} maxLength={field === 'label' ? 100 : 120}
+              onChange={event => setDemoAccounts(rows => rows.map((row, pos) => pos === index ? { ...row, [field]: event.target.value } : row))} />
+          </label>)}
+          <button type="button" onClick={() => setDemoAccounts(rows => rows.filter((_, pos) => pos !== index))}>Hapus akun {index + 1}</button>
+        </div>)}
+        <button className="admin-button plain" type="button" disabled={demoAccounts.length >= 10}
+          onClick={() => setDemoAccounts(rows => [...rows, { label: '', username: '', password: '' }])}>Tambah akun demo</button>
+        <p className="muted">Gunakan akun khusus pengujian demo.</p>
       </div></fieldset>
       <fieldset className="admin-form-section"><legend>Link iklan</legend>
         {adLink ? <div className="admin-form"><label>Link produk<input value={adLink} readOnly onFocus={event => event.target.select()} /></label>

@@ -5,6 +5,7 @@ import { ArrowUpRight, Box, BriefcaseBusiness, ChevronRight, Headphones, House, 
 import { api, errorMessage } from '@/lib/api';
 import type { Category, Session } from '@/lib/types';
 import { StatusLine } from '@/components/ui/status';
+import { DemoRequests } from './demo-requests';
 import { Dashboard } from './dashboard';
 import { ContentManager } from './content-manager';
 import { MediaManager } from './media-manager';
@@ -23,6 +24,7 @@ const sections = {
   media: { label: 'Galeri / Media', icon: Images, description: 'Atur aset yang dipakai pada portofolio.' },
   settings: { label: 'Pengaturan', icon: Settings, description: 'Kelola identitas website dan preferensi tampilan.' },
   payments: { label: 'Pembayaran', icon: LockKeyhole, description: 'Konfigurasi Sumopod dan pantau transaksi.' },
+  demoRequests: { label: 'Permintaan Demo', icon: Monitor, description: 'Riwayat permintaan akun demo lewat email.' },
   security: { label: 'Keamanan', icon: LockKeyhole, description: 'Kelola kata sandi dan lihat riwayat perubahan.' },
 } as const;
 
@@ -154,6 +156,7 @@ export function AdminPanel() {
           {section === 'featured' && <SliderManager notify={notify} />}
           {section === 'settings' && <SettingsManager notify={notify} />}
           {section === 'payments' && <SumopodSettings />}
+          {section === 'demoRequests' && <DemoRequests />}
           {section === 'security' && <SecurityManager notify={notify} />}
         </div>
       </div>

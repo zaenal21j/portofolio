@@ -57,13 +57,14 @@ function active_admin(bool $required = true): ?array
     return null;
 }
 
-function rate_limit_login(string $identifier): void
+function rate_limit_login(string $identifier, string $scope = 'login'): void
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? 'unknown';
     $now = time();
+    $prefix = $scope === 'login' ? '' : $scope . ':';
     $limits = [
-        hash('sha256', 'ip:' . $ip) => 28,
-        hash('sha256', 'login:' . $ip . ':' . mb_strtolower($identifier)) => 7,
+        hash('sha256', $prefix . 'ip:' . $ip) => 28,
+        hash('sha256', $prefix . 'login:' . $ip . ':' . mb_strtolower($identifier)) => 7,
     ];
     $limited = transaction(function () use ($limits, $now) {
         $limited = false;

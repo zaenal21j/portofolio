@@ -58,6 +58,7 @@ function decorate_media_rows(array $rows): array
     }
     foreach ($rows as &$row) {
         $row['english'] = read_english($row);
+        if (isset($row['category'])) $row['demo_accounts'] = json_decode($row['demo_accounts'] ?? '[]', true, 32, JSON_THROW_ON_ERROR);
         $row['id'] = (int) $row['id'];
         $row['media_id'] = $row['media_id'] ? (int) $row['media_id'] : null;
         $row['image'] = $images[$row['media_id']] ?? null;
@@ -104,6 +105,11 @@ function public_items(): array
 {
     $rows = decorate_media_rows(query("SELECT * FROM items WHERE status = 'published' ORDER BY FIELD(category, 'physical', 'digital', 'service'), id")->fetchAll());
     foreach ($rows as &$row) {
+        if (($row['demo_access'] ?? 'direct') === 'email') {
+            $row['demo_email_available'] = $row['demo_url'] !== '' && demo_accounts($row) !== []
+                && !empty(portfolio_config()['demo_mail_from']);
+            unset($row['demo_accounts'], $row['demo_username'], $row['demo_password'], $row['demo_url']);
+        }
         if ($row['hide_price']) {
             $row['price'] = 0;
             $row['discount_price'] = null;
@@ -339,6 +345,25 @@ function save_content(array $admin, string $type, ?int $id): array
     $input = payload();
     return transaction(function () use ($type, $id, $input, $admin) {
         $values = content_input($type, $input);
+        if ($type === 'items' && array_key_exists('demo_access', $input)) {
+            $values['demo_access'] = field_choice($input, 'demo_access', 'Akses demo', ['direct', 'email']);
+            $accounts = $input['demo_accounts'] ?? [];
+            if (!is_array($accounts) || !array_is_list($accounts) || count($accounts) > 10) invalid('Maksimal 10 akun tambahan.');
+            $clean = [];
+            foreach ($accounts as $account) {
+                if (!is_array($account)) invalid('Format akun demo tidak valid.');
+                $clean[] = [
+                    'label' => field_text($account, 'label', 'Peran akun demo', 100),
+                    'username' => field_text($account, 'username', 'Username demo', 120, true),
+                    'password' => field_text($account, 'password', 'Password demo', 120, true),
+                ];
+            }
+            if ($values['demo_access'] === 'email' && ($values['demo_url'] === '' ||
+                (!$clean && ($values['demo_username'] === '' || $values['demo_password'] === '')))) {
+                invalid('Akses via email membutuhkan link demo dan minimal satu akun lengkap.');
+            }
+            $values['demo_accounts'] = json_encode($values['demo_url'] ? $clean : [], JSON_THROW_ON_ERROR);
+        }
         $english = english_fields($input, $type);
         if ($english !== null) $values['english'] = $english;
         $keys = array_keys($values);

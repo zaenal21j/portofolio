@@ -6,7 +6,8 @@ import { ArrowLeft, ArrowRight, AtSign, BriefcaseBusiness, CalendarDays, Check, 
 import { Picture } from '@/components/ui/picture';
 import { Stars } from '@/components/ui/stars';
 import { StatusLine } from '@/components/ui/status';
-import { useLanguage, type Message } from '@/lib/language';
+import { api } from '@/lib/api';
+import { publicError, useLanguage, type Message } from '@/lib/language';
 import type { Item, Portfolio, Profile, Settings as WebsiteSettings, Socials, Testimonial } from '@/lib/types';
 import { contactMessage, validContact } from '@/lib/validation';
 import { whatsappUrl } from '@/lib/whatsapp';
@@ -127,6 +128,43 @@ function DemoCredential({ label, value }: { label: string; value: string }) {
   </div>;
 }
 
+function DemoRequestForm({ itemId }: { itemId: number }) {
+  const { language, t } = useLanguage();
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<{ sent: true } | { error: unknown }>();
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (busy) return;
+    const email = new FormData(event.currentTarget).get('email');
+    setBusy(true);
+    setResult(undefined);
+    try {
+      await api('public/demo-access', { method: 'POST', body: { item_id: itemId, email, language } });
+      setResult({ sent: true });
+    } catch (error) {
+      setResult({ error });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return <section className="detail-demo">
+    <h4>Demo</h4>
+    <form className="contact-form" onSubmit={submit}>
+      <label>{t('Email untuk menerima akun demo')}
+        <input name="email" autoComplete="email" required type="email" maxLength={180} />
+      </label>
+      <button className="public-button blue-button" type="submit" disabled={busy}>
+        {t(busy ? 'Menyiapkan…' : 'Kirim akun demo lewat email')}
+      </button>
+      {result && <p role="status">{'sent' in result
+        ? t('Email akses demo sudah dikirim. Cek kotak masuk dan folder spam.')
+        : publicError(result.error, language)}</p>}
+    </form>
+  </section>;
+}
+
 export function ItemDetail({ item, number, onBack, animate }: {
   item: Item; number: string; onBack?: () => void; animate: boolean;
 }) {
@@ -169,12 +207,18 @@ export function ItemDetail({ item, number, onBack, animate }: {
         {!!item.technologies?.length && <section><h4>{t('Teknologi yang digunakan')}</h4>
           <ul className="skill-list">{item.technologies.map(tech => <li key={tech} className="key">{tech}</li>)}</ul>
         </section>}
-        {item.demo_url && <section className="detail-demo"><h4>Demo</h4>
+        {item.demo_email_available && <DemoRequestForm itemId={item.id} />}
+        {item.demo_access !== 'email' && item.demo_url && <section className="detail-demo"><h4>Demo</h4>
           <a className="key" href={item.demo_url} target="_blank" rel="noopener noreferrer">{t('Buka demo')} <ArrowRight size={16} /></a>
           {(item.demo_username || item.demo_password) && <dl>
             {item.demo_username && <DemoCredential label="Username" value={item.demo_username} />}
             {item.demo_password && <DemoCredential label="Password" value={item.demo_password} />}
           </dl>}
+          {item.demo_accounts?.map((account, index) => <div key={index}>
+            <strong>{account.label || (t('Akun demo') + ' ' + (index + 1))}</strong>
+            <dl><DemoCredential label="Username" value={account.username} />
+              <DemoCredential label="Password" value={account.password} /></dl>
+          </div>)}
         </section>}
       </div>
     </div>

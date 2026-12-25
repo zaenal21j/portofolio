@@ -6,6 +6,7 @@ return [
     'dsn' => 'mysql:host=localhost;dbname=CPANELUSER_portofolio;charset=utf8mb4',
     'db_user' => 'CPANELUSER_portofolio',
     'db_password' => '',
+    'demo_mail_from' => '', // Alamat pengirim yang disetujui oleh server mail hosting.
     'storage_dir' => '/home/CPANELUSER/portfolio-storage',
     'secure_cookies' => true,
     // Salin hash SHA-256 token acak untuk instalasi pertama tanpa Terminal.

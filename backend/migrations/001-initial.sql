@@ -72,6 +72,8 @@ CREATE TABLE items (
   demo_url VARCHAR(500) NOT NULL DEFAULT '',
   demo_username VARCHAR(120) NOT NULL DEFAULT '',
   demo_password VARCHAR(120) NOT NULL DEFAULT '',
+  demo_access ENUM('direct','email') NOT NULL DEFAULT 'direct',
+  demo_accounts JSON NULL,
   status ENUM('draft','published') NOT NULL,
   media_id INT UNSIGNED NULL,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -162,3 +164,14 @@ CREATE TABLE payment_settings (
   base_url VARCHAR(500) NOT NULL DEFAULT ''
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 INSERT INTO payment_settings (id, api_key, webhook_token) VALUES (1, '', '');
+
+CREATE TABLE demo_requests (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  item_id INT UNSIGNED NULL,
+  project_title VARCHAR(150) NOT NULL,
+  email VARCHAR(180) NOT NULL,
+  status ENUM('pending','sent','failed') NOT NULL DEFAULT 'pending',
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  KEY demo_requests_email (email, created_at),
+  CONSTRAINT demo_requests_item FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

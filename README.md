@@ -132,3 +132,15 @@ Pengunjung bisa memilih **ID** atau **EN** dari beranda dan setiap panel publik.
 Impor repository dari GitHub dan gunakan `main` sebagai Production Branch. Konfigurasi `vercel.json` memilih Singapura (`sin1`) untuk fungsi Vercel dan membangun versi statis. File statis disajikan melalui jaringan Vercel.
 
 Konten publik Vercel berasal dari `public/portfolio-content/index.json` dan gambar di direktori yang sama. Perbarui snapshot dan push ke `main` untuk merilis perubahan konten. Mode ini mendukung katalog dan galeri publik. Admin, pembayaran, dan penyimpanan perubahan dari browser memerlukan backend PHP/MySQL.
+
+## Akun demo langsung atau via email
+
+Untuk database yang sudah terpasang, impor `006-demo-access.sql`. Instalasi baru sudah memakai skema ini melalui `001-initial.sql`.
+
+Di admin **Produk & Karya**, buka bagian **Teknologi dan demo**. Masukkan URL HTTPS, isi akun utama bila diperlukan, dan gunakan **Tambah akun demo** untuk menambahkan peran lain. Pilih **Tampilkan langsung** untuk menampilkan akses di detail proyek atau **Kirim via email** untuk mengirim link dan semua akun proyek yang dipilih. Gunakan akun pengujian dengan akses terbatas.
+
+Mode email memerlukan backend PHP/MySQL aktif dan alamat pengirim yang disetujui hosting pada `demo_mail_from` di konfigurasi privat. PHP `mail()` memakai sistem pengiriman hosting. Uji pesan ke kotak masuk yang Anda kuasai karena status diterima server email belum menjamin pesan tiba di kotak masuk. Admin dapat melihat 100 permintaan terakhir melalui **Permintaan Demo**.
+
+Build statis saat ini memakai snapshot publik. Untuk mengaktifkan fitur di hosting, pasang backend dan migrasi, siapkan pengirim email, lalu jalankan build tanpa `NEXT_PUBLIC_PORTFOLIO_STATIC=true` pada hosting tersebut. Simpan link dan kredensial mode email di database backend.
+
+Workflow ICON juga dapat menerbitkan API PHP. Atur variabel repository GitHub Actions `ICON_BACKEND_ENABLED=true` setelah database, skema, konfigurasi privat, dan penyimpanan siap. Untuk versi statis, biarkan variabel kosong. Migrasi database dijalankan terpisah dari unggah file.

@@ -5,6 +5,7 @@ require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/auth.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/media.php';
+require __DIR__ . '/demo-access.php';
 require __DIR__ . '/sumopod.php';
 
 api_headers();
@@ -19,6 +20,7 @@ try {
     if ($path === 'payments/sumopod/create' && $method === 'POST') send_json(sumopod_create());
     if ($path === 'payments/sumopod/status' && $method === 'GET') send_json(sumopod_status());
     if ($path === 'public/payment-config' && $method === 'GET') send_json(['enabled' => sumopod_ready()]);
+    if ($path === 'public/demo-access' && $method === 'POST') send_json(request_demo_access());
     if ($path === 'public/portfolio' && $method === 'GET') {
         send_json(get_public_portfolio());
     }
@@ -143,6 +145,9 @@ try {
         }
         if ($path === 'admin/dashboard' && $method === 'GET') {
             send_json(get_dashboard());
+        }
+        if ($path === 'admin/demo-requests' && $method === 'GET') {
+            send_json(query('SELECT id, item_id, project_title, email, status, created_at FROM demo_requests ORDER BY id DESC LIMIT 100')->fetchAll());
         }
         if ($path === 'admin/audit' && $method === 'GET') {
             send_json(get_audit());
