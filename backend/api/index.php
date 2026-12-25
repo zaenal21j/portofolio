@@ -135,6 +135,9 @@ try {
         if ($path === 'admin/profile' && $method === 'PUT') {
             send_json(save_profile($admin));
         }
+        if ($path === 'admin/google-login' && $method === 'GET') send_json(google_admin_status());
+        if ($path === 'admin/google-login' && $method === 'PUT') send_json(save_google_admin_settings($admin));
+
         if ($path === 'admin/settings' && $method === 'GET') {
             send_json(settings_data());
         }

@@ -1,10 +1,81 @@
 <?php
 declare(strict_types=1);
 
+function google_admin_settings(): array
+{
+    $legacy = portfolio_config()['google_login'] ?? [];
+    $path = storage_dir() . '/google-login.json';
+    if (is_file($path)) {
+        $raw = file_get_contents($path);
+        if ($raw === false) fail(503, 'GOOGLE_CONFIG', 'Pengaturan Google tidak dapat dibaca.');
+        return json_decode($raw, true, 8, JSON_THROW_ON_ERROR);
+    }
+    return [
+        'enabled' => !empty($legacy['client_id']) && !empty($legacy['client_secret']),
+        'client_id' => $legacy['client_id'] ?? '',
+        'client_secret' => $legacy['client_secret'] ?? '',
+        'redirect_uri' => $legacy['redirect_uri'] ?? 'https://premiumweb.my.id/api/auth/google/callback',
+    ];
+}
+
+function google_admin_status(): array
+{
+    $settings = google_admin_settings();
+    $settings['has_secret'] = $settings['client_secret'] !== '';
+    unset($settings['client_secret']);
+    return $settings;
+}
+
+function save_google_admin_settings(array $admin): array
+{
+    $input = payload();
+    $enabled = ($input['enabled'] ?? false) === true;
+    $clientId = field_text($input, 'client_id', 'Client ID', 250);
+    $secret = field_text($input, 'client_secret', 'Client Secret', 512);
+    $directory = storage_dir();
+    $lock = fopen($directory . '/google-login.lock', 'c');
+    if (!$lock) fail(503, 'GOOGLE_CONFIG', 'Pengaturan Google tidak dapat dikunci.');
+    try {
+        if (!flock($lock, LOCK_EX)) fail(503, 'GOOGLE_CONFIG', 'Pengaturan Google sedang digunakan.');
+        $settings = google_admin_settings();
+        if ($clientId !== $settings['client_id'] && $secret === '') {
+            $settings['client_secret'] = '';
+        }
+        $settings['enabled'] = $enabled;
+        $settings['client_id'] = $clientId;
+        if ($secret !== '') $settings['client_secret'] = $secret;
+        if ($clientId !== '' && !preg_match('/^[a-zA-Z0-9-]+[.]apps[.]googleusercontent[.]com$/D', $clientId)) {
+            invalid('Client ID Google tidak valid.');
+        }
+        if ($enabled && ($clientId === '' || $settings['client_secret'] === '' || !is_callable('curl_init'))) {
+            invalid('Aktivasi memerlukan Client ID, Client Secret, dan ekstensi PHP cURL.');
+        }
+        $temporary = tempnam($directory, '.google-login-');
+        if ($temporary === false) fail(503, 'GOOGLE_CONFIG', 'File pengaturan Google tidak dapat dibuat.');
+        try {
+            if (!chmod($temporary, 0600)
+                || file_put_contents($temporary, json_encode($settings, JSON_THROW_ON_ERROR)) === false
+                || !rename($temporary, $directory . '/google-login.json')) {
+                fail(503, 'GOOGLE_CONFIG', 'Pengaturan Google tidak dapat disimpan.');
+            }
+        } finally {
+            if (is_file($temporary)) unlink($temporary);
+        }
+    } finally {
+        fclose($lock);
+    }
+    audit($admin, 'update', 'security', 'Pengaturan login Google diperbarui');
+    return google_admin_status();
+}
+
 function google_login_config(): ?array
 {
-    $config = portfolio_config()['google_login'] ?? [];
-    if (!is_callable('curl_init') || empty($config['client_id']) || empty($config['client_secret'])
+    try {
+        $config = google_admin_settings();
+    } catch (Throwable) {
+        return null;
+    }
+    if (!$config['enabled'] || !is_callable('curl_init') || empty($config['client_id']) || empty($config['client_secret'])
         || !preg_match('~^https://[a-z0-9.-]+/api/auth/google/callback$~D', $config['redirect_uri'] ?? '')) {
         return null;
     }

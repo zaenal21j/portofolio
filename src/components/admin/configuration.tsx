@@ -97,7 +97,44 @@ function ProfileForm({ profile, notify }: { profile: Profile; notify: Notify }) 
 
 export function SettingsManager({ notify }: { notify: Notify }) {
   const resource = useResource<Settings>('admin/settings');
-  return resource.data ? <SettingsForm settings={resource.data} notify={notify} /> : <ResourceStatus error={resource.error} reload={resource.reload} />;
+  return resource.data ? <div className="settings-stack"><SettingsForm settings={resource.data} notify={notify} /><GoogleLoginSettings notify={notify} /></div> : <ResourceStatus error={resource.error} reload={resource.reload} />;
+}
+
+type GoogleLoginSettings = { enabled: boolean; client_id: string; has_secret: boolean; redirect_uri: string };
+
+function GoogleLoginSettings({ notify }: { notify: Notify }) {
+  const resource = useResource<GoogleLoginSettings>('admin/google-login');
+  const [saved, setSaved] = useState<GoogleLoginSettings>();
+  const settings = saved ?? resource.data;
+  const save = useSave('admin/google-login', notify);
+  if (!settings) return <ResourceStatus error={resource.error} reload={resource.reload} />;
+
+  return <form className="admin-card admin-form" onSubmit={async event => {
+    event.preventDefault();
+    const form = event.currentTarget;
+    const fields = new FormData(form);
+    const result = await save.save<GoogleLoginSettings>({
+      enabled: fields.has('enabled'),
+      client_id: fields.get('client_id'),
+      client_secret: fields.get('client_secret'),
+    }, 'Pengaturan SSO Google disimpan.');
+    if (result) {
+      setSaved(result);
+      const secret = form.elements.namedItem('client_secret');
+      if (secret instanceof HTMLInputElement) secret.value = '';
+    }
+  }}>
+    <fieldset className="admin-form-section" disabled={save.busy}>
+      <legend>SSO Google</legend>
+      <label className="check-field"><input type="checkbox" name="enabled" defaultChecked={settings.enabled} /> Aktifkan login Google</label>
+      <label>Client ID<input name="client_id" defaultValue={settings.client_id} maxLength={250} autoComplete="off" /></label>
+      <label>Client Secret<input type="password" name="client_secret" maxLength={512} autoComplete="new-password"
+        placeholder={settings.has_secret ? 'Tersimpan. Isi hanya jika ingin mengganti.' : 'Masukkan Client Secret'} /></label>
+      <label>Redirect URI<input readOnly value={settings.redirect_uri} /><small>Daftarkan alamat ini di Google Cloud untuk OAuth Client bertipe Web application.</small></label>
+      {save.error && <StatusLine kind="error">{save.error}</StatusLine>}
+      <SaveButton busy={save.busy}>Simpan SSO Google</SaveButton>
+    </fieldset>
+  </form>;
 }
 
 function SettingsForm({ settings, notify }: { settings: Settings; notify: Notify }) {

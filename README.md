@@ -148,9 +148,7 @@ Workflow ICON juga dapat menerbitkan API PHP. Atur variabel repository GitHub Ac
 ### Login admin dengan Google
 
 Buat OAuth Client bertipe Web application di Google Cloud dan daftarkan redirect URI
-`https://premiumweb.my.id/api/auth/google/callback`. Isi `google_login.client_id`,
-`google_login.client_secret`, dan `google_login.redirect_uri` di
-`portfolio-config.php` privat di luar document root. PHP memerlukan ekstensi cURL.
+`https://premiumweb.my.id/api/auth/google/callback`. Buka Admin → Pengaturan → SSO Google, isi Client ID dan Client Secret, lalu aktifkan login Google. PHP memerlukan ekstensi cURL.
 Jika aplikasi Google masih dalam mode Testing, tambahkan akun Gmail admin sebagai
 test user. Tombol Google muncul sesudah konfigurasi lengkap. Email Gmail yang
 terverifikasi harus cocok dengan admin aktif yang sudah terdaftar. Form kata sandi
