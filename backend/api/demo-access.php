@@ -11,6 +11,12 @@ function demo_accounts(array $item): array
     return $accounts;
 }
 
+function demo_mail_ready(): bool
+{
+    $from = portfolio_config()['demo_mail_from'] ?? '';
+    return is_string($from) && filter_var($from, FILTER_VALIDATE_EMAIL) !== false && is_callable('mail');
+}
+
 function request_demo_access(): array
 {
     $input = payload();
@@ -21,7 +27,7 @@ function request_demo_access(): array
     if (!$accounts) fail(404, 'NOT_FOUND', 'Akun demo tidak tersedia.');
     rate_limit_login('demo-access', 'demo');
     $from = portfolio_config()['demo_mail_from'] ?? '';
-    if (!is_string($from) || !filter_var($from, FILTER_VALIDATE_EMAIL) || !is_callable('mail')) {
+    if (!demo_mail_ready()) {
         fail(503, 'DEMO_MAIL_UNAVAILABLE', 'Pengiriman email demo belum tersedia.');
     }
 

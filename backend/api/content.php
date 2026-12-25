@@ -107,7 +107,7 @@ function public_items(): array
     foreach ($rows as &$row) {
         if (($row['demo_access'] ?? 'direct') === 'email') {
             $row['demo_email_available'] = $row['demo_url'] !== '' && demo_accounts($row) !== []
-                && !empty(portfolio_config()['demo_mail_from']);
+                && demo_mail_ready();
             unset($row['demo_accounts'], $row['demo_username'], $row['demo_password'], $row['demo_url']);
         }
         if ($row['hide_price']) {
