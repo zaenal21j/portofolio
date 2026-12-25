@@ -123,10 +123,14 @@
 .portfolio-site .slider-block .slide-copy h2 button {
   display: block;
   width: 100%;
+  text-align: center;
   text-wrap: balance;
   overflow-wrap: anywhere;
 }
-.portfolio-site .slider-block .slide-actions { margin-top: .6rem; }
+.portfolio-site .slider-block .slide-actions {
+  justify-content: center;
+  margin-top: .6rem;
+}
 @media (max-width: 1020px) {
   .portfolio-site .slider-block .slide-current { width: min(65%, 510px); }
 }
