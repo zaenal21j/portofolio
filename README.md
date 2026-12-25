@@ -126,3 +126,9 @@ Untuk database sebelum pengaturan admin Sumopod, impor `004-payment-settings.sql
 Untuk database yang sudah terpasang sebelum fitur bahasa Inggris, impor `005-english-content.sql` satu kali. Pada pemasangan baru, struktur ini sudah ada di `001-initial.sql`.
 
 Pengunjung bisa memilih **ID** atau **EN** dari beranda dan setiap panel publik. Pilihan disimpan di browser dan tautan dapat membawa pilihan melalui `?lang=en`. Terjemahan konten dapat diisi di admin pada bagian **Terjemahan Inggris (opsional)** di Profil, Pengaturan Website, Produk/Layanan, dan Testimoni. Teks alternatif gambar bisa diisi di Galeri Media. Kolom Inggris yang kosong mengikuti isi bahasa Indonesia.
+
+## Deployment di Vercel
+
+Impor repository dari GitHub dan gunakan `main` sebagai Production Branch. Konfigurasi `vercel.json` memilih Singapura (`sin1`) untuk fungsi Vercel dan membangun versi statis. File statis disajikan melalui jaringan Vercel.
+
+Konten publik Vercel berasal dari `public/portfolio-content/index.json` dan gambar di direktori yang sama. Perbarui snapshot dan push ke `main` untuk merilis perubahan konten. Mode ini mendukung katalog dan galeri publik. Admin, pembayaran, dan penyimpanan perubahan dari browser memerlukan backend PHP/MySQL.

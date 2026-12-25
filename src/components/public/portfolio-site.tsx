@@ -101,7 +101,14 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
 
   useEffect(() => {
     const controller = new AbortController();
-    api<Portfolio>('public/portfolio', { signal: controller.signal }).then(result => {
+    const options = { signal: controller.signal };
+    const load = process.env.NEXT_PUBLIC_PORTFOLIO_STATIC === 'true'
+      ? fetch('/portfolio-content/index.json', options).then(response => {
+        if (!response.ok) throw new Error('Portfolio content unavailable');
+        return response.json() as Promise<Portfolio>;
+      })
+      : api<Portfolio>('public/portfolio', options);
+    load.then(result => {
       setData(result); setFailure(undefined); setDemo(false);
     }).catch(error => { if (!controller.signal.aborted) setFailure({ error }); });
     return () => controller.abort();

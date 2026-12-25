@@ -1,0 +1,610 @@
+{
+  "profile": {
+    "name": "Kreator Digital",
+    "description": "Profil contoh untuk pratinjau karya desain grafis, produk digital, dan pembuatan website.",
+    "location": "",
+    "experience": "3+ tahun",
+    "availability": "Tersedia untuk proyek baru",
+    "skills": [
+      "Desain Grafis",
+      "UI/UX Design",
+      "Pembuatan Website",
+      "Editing Konten"
+    ],
+    "history": [
+      {
+        "title": "Freelance Creative Designer",
+        "period": "2022 – sekarang"
+      },
+      {
+        "title": "Web Developer Freelance",
+        "period": "2021 – 2022"
+      }
+    ],
+    "socials": {},
+    "photo_id": 9,
+    "english": {
+      "name": "Digital Creator",
+      "description": "A sample profile showcasing graphic design, digital products, and website development.",
+      "experience": "3+ years",
+      "availability": "Available for new projects",
+      "skills": [
+        "Graphic Design",
+        "UI/UX Design",
+        "Website Development",
+        "Content Editing"
+      ],
+      "history": [
+        {
+          "title": "Freelance Creative Designer",
+          "period": "2022 – present"
+        },
+        {
+          "title": "Freelance Web Developer",
+          "period": "2021 – 2022"
+        }
+      ]
+    },
+    "photo": {
+      "id": 9,
+      "alt": "Foto profil Zaenal Aripin",
+      "alt_en": "Portrait of Zaenal Aripin",
+      "mime": "image/png",
+      "url": "/portfolio-content/media-9.png"
+    }
+  },
+  "settings": {
+    "brand": "Portofolio Profesional",
+    "whatsapp": "",
+    "email": "",
+    "socials": {},
+    "seo_title": "",
+    "seo_description": "",
+    "animation": true,
+    "tone": "royal",
+    "slider_interval": 6500,
+    "logo_id": null,
+    "english": {
+      "brand": "Professional Portfolio"
+    },
+    "logo": null
+  },
+  "items": [
+    {
+      "id": 10,
+      "title": "Rasa Saung",
+      "category": "digital",
+      "description": "Sistem restoran yang menggabungkan reservasi meja, pemesanan menu, kasir, dan operasional dapur.",
+      "details": "Mendukung beberapa mode layanan per outlet, termasuk reservasi saja, pesan menu, dan makan sepuasnya.",
+      "price": 0,
+      "status": "published",
+      "media_id": 10,
+      "created_at": "2026-12-23 03:22:41",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "Prisma",
+        "PostgreSQL"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Restaurant system combining table booking, menu ordering, point of sale, and kitchen operations.",
+        "details": "Supports multiple service modes per outlet, including reservation-only, ordering-only, and all-you-can-eat.",
+        "technologies": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "Prisma",
+          "PostgreSQL"
+        ]
+      },
+      "image": {
+        "id": 10,
+        "alt": "Cuplikan antarmuka Rasa Saung",
+        "alt_en": "Rasa Saung interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-10.png"
+      },
+      "gallery": [
+        {
+          "id": 19,
+          "alt": "Reservasi meja",
+          "alt_en": "Table reservations",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-19.png"
+        },
+        {
+          "id": 20,
+          "alt": "Antarmuka dapur",
+          "alt_en": "Kitchen interface",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-20.png"
+        }
+      ]
+    },
+    {
+      "id": 11,
+      "title": "PTMSI ARENA",
+      "category": "digital",
+      "description": "Platform pengelolaan kompetisi tenis meja dengan portal atlet, klub, dan wasit.",
+      "details": "Demo mencakup pendaftaran tim, penugasan wasit, konsol skor, dan papan skor publik.",
+      "price": 0,
+      "status": "published",
+      "media_id": 11,
+      "created_at": "2026-12-23 03:22:43",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Next.js",
+        "React",
+        "TypeScript",
+        "NestJS",
+        "PostgreSQL",
+        "Redis",
+        "Socket.IO"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Table tennis competition platform with portals for athletes, clubs, and referees.",
+        "details": "The demo covers team registration, referee assignments, a scoring console, and public scoreboards.",
+        "technologies": [
+          "Next.js",
+          "React",
+          "TypeScript",
+          "NestJS",
+          "PostgreSQL",
+          "Redis",
+          "Socket.IO"
+        ]
+      },
+      "image": {
+        "id": 11,
+        "alt": "Cuplikan antarmuka PTMSI ARENA",
+        "alt_en": "PTMSI ARENA interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-11.png"
+      },
+      "gallery": [
+        {
+          "id": 21,
+          "alt": "Direktori klub",
+          "alt_en": "Club directory",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-21.png"
+        },
+        {
+          "id": 22,
+          "alt": "Portal klub",
+          "alt_en": "Club portal",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-22.png"
+        }
+      ]
+    },
+    {
+      "id": 12,
+      "title": "SIMA Enterprise",
+      "category": "digital",
+      "description": "Sistem inventaris dan manajemen aset organisasi, dari pencatatan hingga serah terima.",
+      "details": "Mencakup persetujuan, label QR, riwayat aset, dan audit perubahan.",
+      "price": 0,
+      "status": "published",
+      "media_id": 12,
+      "created_at": "2026-12-23 03:22:46",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Laravel",
+        "PHP",
+        "Blade",
+        "MySQL / MariaDB",
+        "Tailwind CSS",
+        "Alpine.js",
+        "Chart.js"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Organizational inventory and asset management, from asset registration through handover.",
+        "details": "Includes approvals, QR labels, asset history, and change auditing.",
+        "technologies": [
+          "Laravel",
+          "PHP",
+          "Blade",
+          "MySQL / MariaDB",
+          "Tailwind CSS",
+          "Alpine.js",
+          "Chart.js"
+        ]
+      },
+      "image": {
+        "id": 12,
+        "alt": "Cuplikan antarmuka SIMA Enterprise",
+        "alt_en": "SIMA Enterprise interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-12.png"
+      },
+      "gallery": [
+        {
+          "id": 23,
+          "alt": "Form aset",
+          "alt_en": "Asset form",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-23.png"
+        },
+        {
+          "id": 24,
+          "alt": "Label aset QR",
+          "alt_en": "Asset QR labels",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-24.png"
+        }
+      ]
+    },
+    {
+      "id": 13,
+      "title": "Apotek Sehat",
+      "category": "digital",
+      "description": "Aplikasi operasional apotek yang memadukan kasir, inventori, dan pemantauan penjualan.",
+      "details": "Dashboard merangkum aktivitas kasir dan penjualan. Modul inventori dan pesanan mendukung alur operasional apotek.",
+      "price": 0,
+      "status": "published",
+      "media_id": 13,
+      "created_at": "2026-12-23 03:22:47",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Laravel",
+        "PHP",
+        "React",
+        "Tailwind CSS",
+        "Vite"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Pharmacy operations application for point of sale, inventory, and sales monitoring.",
+        "details": "The dashboard summarizes checkout and sales activity. Inventory and order modules support pharmacy workflows.",
+        "technologies": [
+          "Laravel",
+          "PHP",
+          "React",
+          "Tailwind CSS",
+          "Vite"
+        ]
+      },
+      "image": {
+        "id": 13,
+        "alt": "Cuplikan antarmuka Apotek Sehat",
+        "alt_en": "Apotek Sehat interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-13.png"
+      },
+      "gallery": [
+        {
+          "id": 25,
+          "alt": "Katalog apotek",
+          "alt_en": "Pharmacy catalog",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-25.png"
+        },
+        {
+          "id": 26,
+          "alt": "Kasir apotek",
+          "alt_en": "Pharmacy checkout",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-26.png"
+        }
+      ]
+    },
+    {
+      "id": 14,
+      "title": "SiMKa FMIPA",
+      "category": "digital",
+      "description": "Sistem administrasi keuangan untuk mengelola transaksi, kwitansi, dan pertanggungjawaban kegiatan.",
+      "details": "Mencakup riwayat transaksi, pencetakan kwitansi, dan pengembangan alur SPJ Digital.",
+      "price": 0,
+      "status": "published",
+      "media_id": 14,
+      "created_at": "2026-12-23 03:22:49",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "PHP",
+        "JavaScript",
+        "MySQL / MariaDB"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Financial administration system for transactions, receipts, and activity accountability.",
+        "details": "Includes transaction history, receipt printing, and work on digital accountability reports.",
+        "technologies": [
+          "PHP",
+          "JavaScript",
+          "MySQL / MariaDB"
+        ]
+      },
+      "image": {
+        "id": 14,
+        "alt": "Cuplikan antarmuka SiMKa FMIPA",
+        "alt_en": "SiMKa FMIPA interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-14.png"
+      },
+      "gallery": [
+        {
+          "id": 27,
+          "alt": "Form transaksi",
+          "alt_en": "Transaction form",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-27.png"
+        },
+        {
+          "id": 28,
+          "alt": "Riwayat transaksi",
+          "alt_en": "Transaction history",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-28.png"
+        }
+      ]
+    },
+    {
+      "id": 15,
+      "title": "E-VOTE",
+      "category": "digital",
+      "description": "Platform pemilihan kampus dengan portal pemilih dan pengelolaan pemilu.",
+      "details": "Demo lokal mencakup impor pemilih, pemungutan suara, pemantauan, hitung cepat, dan publikasi hasil.",
+      "price": 0,
+      "status": "published",
+      "media_id": 15,
+      "created_at": "2026-12-23 03:24:33",
+      "updated_at": "2026-12-23 03:29:10",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Laravel",
+        "PHP",
+        "Vite"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Campus election platform with a voter portal and election administration.",
+        "details": "The local demo covers voter imports, ballot casting, monitoring, quick counts, and results publication.",
+        "technologies": [
+          "Laravel",
+          "PHP",
+          "Vite"
+        ]
+      },
+      "image": {
+        "id": 15,
+        "alt": "Cuplikan antarmuka E-VOTE",
+        "alt_en": "E-VOTE interface preview",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-15.png"
+      },
+      "gallery": [
+        {
+          "id": 29,
+          "alt": "Beranda seluler",
+          "alt_en": "Mobile homepage",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-29.png"
+        },
+        {
+          "id": 30,
+          "alt": "Hasil publik",
+          "alt_en": "Public results",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-30.png"
+        }
+      ]
+    },
+    {
+      "id": 16,
+      "title": "PMB FMIPA",
+      "category": "digital",
+      "description": "Sistem penerimaan mahasiswa baru dari pendaftaran hingga daftar ulang.",
+      "details": "Mencakup pemeriksaan berkas, pembayaran, seleksi CBT, pelaporan, serta pengelolaan agen dan mitra.",
+      "price": 0,
+      "status": "published",
+      "media_id": 16,
+      "created_at": "2026-12-23 03:24:33",
+      "updated_at": "2026-12-23 03:29:12",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "Laravel",
+        "PHP",
+        "Blade",
+        "React",
+        "MySQL / SQLite",
+        "Bootstrap",
+        "Tailwind CSS",
+        "Vite"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Student admissions platform from registration through enrollment.",
+        "details": "Includes document verification, payments, computer-based testing, reporting, and partner management.",
+        "technologies": [
+          "Laravel",
+          "PHP",
+          "Blade",
+          "React",
+          "MySQL / SQLite",
+          "Bootstrap",
+          "Tailwind CSS",
+          "Vite"
+        ]
+      },
+      "image": {
+        "id": 16,
+        "alt": "Beranda PMB FMIPA",
+        "alt_en": "PMB FMIPA homepage",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-16.png"
+      },
+      "gallery": [
+        {
+          "id": 31,
+          "alt": "Beranda PMB pada ponsel",
+          "alt_en": "Mobile admissions homepage",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-31.png"
+        },
+        {
+          "id": 32,
+          "alt": "Informasi program PMB",
+          "alt_en": "Admissions program information",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-32.png"
+        }
+      ]
+    },
+    {
+      "id": 17,
+      "title": "Website Fakultas Teknik Universitas Garut",
+      "category": "digital",
+      "description": "Website profil fakultas dengan halaman publik dan panel pengelolaan konten kampus.",
+      "details": "Panel admin menyediakan autentikasi, pengelolaan akun, tema, dan hak akses.",
+      "price": 0,
+      "status": "published",
+      "media_id": 17,
+      "created_at": "2026-12-23 03:24:33",
+      "updated_at": "2026-12-23 03:29:17",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "PHP",
+        "CodeIgniter",
+        "JavaScript",
+        "MySQL"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Engineering faculty website with public pages and a campus content management panel.",
+        "details": "The admin panel includes authentication, account management, themes, and access controls.",
+        "technologies": [
+          "PHP",
+          "CodeIgniter",
+          "JavaScript",
+          "MySQL"
+        ]
+      },
+      "image": {
+        "id": 17,
+        "alt": "Beranda Fakultas Teknik Universitas Garut",
+        "alt_en": "Universitas Garut Faculty of Engineering homepage",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-17.png"
+      },
+      "gallery": [
+        {
+          "id": 33,
+          "alt": "Beranda Fakultas Teknik pada ponsel",
+          "alt_en": "Mobile faculty homepage",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-33.png"
+        },
+        {
+          "id": 34,
+          "alt": "Layanan Fakultas Teknik",
+          "alt_en": "Faculty services",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-34.png"
+        }
+      ]
+    },
+    {
+      "id": 18,
+      "title": "SiMUjian",
+      "category": "digital",
+      "description": "Sistem ujian berbasis komputer dengan portal peserta dan panel administrator.",
+      "details": "Memisahkan pengelolaan ujian dari antarmuka pengerjaan peserta.",
+      "price": 0,
+      "status": "published",
+      "media_id": 18,
+      "created_at": "2026-12-23 03:24:33",
+      "updated_at": "2026-12-23 03:29:21",
+      "discount_price": null,
+      "hide_price": true,
+      "order_mode": "consultation",
+      "technologies": [
+        "PHP",
+        "CodeIgniter",
+        "MySQL",
+        "Redis",
+        "Docker"
+      ],
+      "demo_url": "",
+      "english": {
+        "description": "Computer-based examination system with a participant portal and admin panel.",
+        "details": "Separates exam administration from the participant test interface.",
+        "technologies": [
+          "PHP",
+          "CodeIgniter",
+          "MySQL",
+          "Redis",
+          "Docker"
+        ]
+      },
+      "image": {
+        "id": 18,
+        "alt": "Halaman masuk portal ujian SiMUjian",
+        "alt_en": "SiMUjian examination portal sign-in",
+        "mime": "image/png",
+        "url": "/portfolio-content/media-18.png"
+      },
+      "gallery": [
+        {
+          "id": 35,
+          "alt": "Dashboard peserta",
+          "alt_en": "Participant dashboard",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-35.png"
+        },
+        {
+          "id": 36,
+          "alt": "Ruang ujian",
+          "alt_en": "Exam room",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-36.png"
+        },
+        {
+          "id": 37,
+          "alt": "Aktivasi peserta",
+          "alt_en": "Participant activation",
+          "mime": "image/png",
+          "url": "/portfolio-content/media-37.png"
+        }
+      ]
+    }
+  ],
+  "featured": [
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18
+  ],
+  "testimonials": []
+}
