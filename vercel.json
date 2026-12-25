@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "framework": "nextjs",
+  "framework": null,
   "outputDirectory": "out",
   "buildCommand": "NEXT_PUBLIC_PORTFOLIO_STATIC=true npm run build",
   "regions": ["sin1"]
