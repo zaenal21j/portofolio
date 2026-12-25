@@ -144,3 +144,14 @@ Mode email memerlukan backend PHP/MySQL aktif dan alamat pengirim yang disetujui
 Build statis saat ini memakai snapshot publik. Untuk mengaktifkan fitur di hosting, pasang backend dan migrasi, siapkan pengirim email, lalu jalankan build tanpa `NEXT_PUBLIC_PORTFOLIO_STATIC=true` pada hosting tersebut. Simpan link dan kredensial mode email di database backend.
 
 Workflow ICON juga dapat menerbitkan API PHP. Atur variabel repository GitHub Actions `ICON_BACKEND_ENABLED=true` setelah database, skema, konfigurasi privat, dan penyimpanan siap. Untuk versi statis, biarkan variabel kosong. Migrasi database dijalankan terpisah dari unggah file.
+
+### Login admin dengan Google
+
+Buat OAuth Client bertipe Web application di Google Cloud dan daftarkan redirect URI
+`https://premiumweb.my.id/api/auth/google/callback`. Isi `google_login.client_id`,
+`google_login.client_secret`, dan `google_login.redirect_uri` di
+`portfolio-config.php` privat di luar document root. PHP memerlukan ekstensi cURL.
+Jika aplikasi Google masih dalam mode Testing, tambahkan akun Gmail admin sebagai
+test user. Tombol Google muncul sesudah konfigurasi lengkap. Email Gmail yang
+terverifikasi harus cocok dengan admin aktif yang sudah terdaftar. Form kata sandi
+tetap tersedia.

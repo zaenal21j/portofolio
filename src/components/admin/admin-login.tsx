@@ -11,6 +11,7 @@ const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 const demoLogin = process.env.NEXT_PUBLIC_DEMO_LOGIN === 'true';
 
 export function AdminLogin() {
+  const [googleLogin, setGoogleLogin] = useState(false);
   const [show, setShow] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'setup' | 'error'>('loading');
   const [error, setError] = useState('');
@@ -19,7 +20,11 @@ export function AdminLogin() {
 
   useEffect(() => {
     const controller = new AbortController();
-    api<Session>('auth/session', { signal: controller.signal }).then(result => {
+    api<Session & { google_login?: boolean }>('auth/session', { signal: controller.signal }).then(result => {
+      setGoogleLogin(Boolean(result.google_login));
+      if (new URLSearchParams(location.search).has('google_error')) {
+        setError('Login Google gagal. Gunakan akun Gmail admin yang terdaftar atau masuk dengan kata sandi.');
+      }
       if (result.user) window.location.replace('/admin/');
       else setState('ready');
     }).catch(failure => {
@@ -65,6 +70,7 @@ export function AdminLogin() {
             {show ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}</button></div></label>
         <button className="admin-button primary" type="submit" disabled={busy}><LockKeyhole size={17} aria-hidden="true" />{busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>}
+      {state === 'ready' && googleLogin && <a className="admin-button plain" href="/api/auth/google">Masuk dengan Google</a>}
       {state === 'ready' && demoLogin && demoIdentifier && demoPassword && <button type="button" className="admin-button plain" disabled={busy}
         onClick={() => void login({ identifier: demoIdentifier, password: demoPassword })}>
         <LockKeyhole size={17} aria-hidden="true" /> Masuk dengan akun demo

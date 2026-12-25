@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 require __DIR__ . '/bootstrap.php';
 require __DIR__ . '/auth.php';
+require __DIR__ . '/google-auth.php';
 require __DIR__ . '/content.php';
 require __DIR__ . '/media.php';
 require __DIR__ . '/demo-access.php';
@@ -30,13 +31,16 @@ try {
     if (preg_match('~^media/([1-9][0-9]{0,9})/([a-z0-9.]+)$~D', $path, $matches) && in_array($method, ['GET', 'HEAD'], true)) {
         show_media((int) $matches[1], $matches[2], $method === 'HEAD');
     }
+    if ($method === 'GET' && in_array($path, ['auth/google', 'auth/google/callback'], true)) {
+        google_login($path === 'auth/google/callback');
+    }
     if ($path === 'auth/session' && $method === 'GET') {
         $user = active_admin(false);
         $setup = $user === null && !query('SELECT 1 FROM admins LIMIT 1')->fetchColumn();
         if ($setup) {
             fail(503, 'SETUP_REQUIRED', 'Admin pertama belum dibuat. Ikuti panduan pemasangan.');
         }
-        send_json(['user' => $user, 'csrf' => csrf_token()]);
+        send_json(['user' => $user, 'csrf' => csrf_token(), 'google_login' => google_login_config() !== null]);
     }
     if ($path === 'auth/login' && $method === 'POST') {
         auth_login();

@@ -4,7 +4,7 @@ declare(strict_types=1);
 const SESSION_IDLE = 1800;
 const SESSION_MAX = 43200;
 
-function start_session(): void
+function start_session(string $sameSite = 'Strict'): void
 {
     if (session_status() === PHP_SESSION_ACTIVE) {
         return;
@@ -14,7 +14,7 @@ function start_session(): void
     ini_set('session.use_only_cookies', '1');
     session_cache_limiter('');
     session_name('PORTFOLIOSID');
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/api/', 'secure' => $secure, 'httponly' => true, 'samesite' => 'Strict']);
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/api/', 'secure' => $secure, 'httponly' => true, 'samesite' => $sameSite]);
     session_start();
 }
 
@@ -116,11 +116,16 @@ function auth_login(): never
         query('UPDATE admins SET password_hash = ? WHERE id = ? AND password_hash = ?',
             [password_hash($password, PASSWORD_DEFAULT), $admin['id'], $admin['password_hash']]);
     }
+    establish_admin_session($admin);
+    send_json(['user' => ['id' => (int) $admin['id'], 'username' => $admin['username'], 'email' => $admin['email']], 'csrf' => csrf_token()]);
+}
+
+function establish_admin_session(array $admin): void
+{
     reset_session();
     $_SESSION['admin_id'] = (int) $admin['id'];
     $_SESSION['admin_version'] = (int) $admin['session_version'];
     $_SESSION['started'] = $_SESSION['last_seen'] = time();
-    send_json(['user' => ['id' => (int) $admin['id'], 'username' => $admin['username'], 'email' => $admin['email']], 'csrf' => csrf_token()]);
 }
 
 function new_password(mixed $password): string

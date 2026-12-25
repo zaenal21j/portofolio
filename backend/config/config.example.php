@@ -8,6 +8,11 @@ return [
     'db_password' => '',
     'demo_mail_from' => '', // Alamat pengirim yang disetujui oleh server mail hosting.
     'storage_dir' => '/home/CPANELUSER/portfolio-storage',
+    'google_login' => [
+        'client_id' => '',
+        'client_secret' => '',
+        'redirect_uri' => 'https://premiumweb.my.id/api/auth/google/callback',
+    ],
     'secure_cookies' => true,
     // Salin hash SHA-256 token acak untuk instalasi pertama tanpa Terminal.
     'setup_token_hash' => '',
