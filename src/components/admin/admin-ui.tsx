@@ -135,12 +135,37 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
   const [autoUpload, setAutoUpload] = useState(!existing);
+  const [crop, setCrop] = useState(false);
+  const [horizontal, setHorizontal] = useState(50);
+  const [vertical, setVertical] = useState(50);
+  const [zoom, setZoom] = useState(100);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [cropReady, setCropReady] = useState(false);
+
+  useEffect(() => {
+    const output = canvas.current;
+    if (!crop || !preview || !output) return;
+    const context = output.getContext('2d');
+    if (!context) return;
+    const source = new Image();
+    source.onload = () => {
+      const side = Math.min(source.naturalWidth, source.naturalHeight) * 100 / zoom;
+      output.width = output.height = Math.min(1200, Math.max(1, Math.floor(side)));
+      context.drawImage(source, (source.naturalWidth - side) * horizontal / 100,
+        (source.naturalHeight - side) * vertical / 100, side, side, 0, 0, output.width, output.height);
+      setCropReady(true);
+    };
+    source.onerror = () => setError('Gambar tidak dapat dibuka untuk crop.');
+    source.src = preview;
+    return () => { source.onload = null; source.onerror = null; };
+  }, [crop, preview, horizontal, vertical, zoom]);
+
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
   async function uploadFile(payload: FormData) {
     const file = payload.get('file');
     if (file instanceof File && file.size === 0) payload.delete('file');
-    if (file instanceof File && file.size > 5 * 1024 * 1024) { setError('Ukuran gambar maksimal 5 MB.'); return; }
+    if (file instanceof File && file.size > 5 * 1024 * 1024) { setError('Ukuran gambar maksimal 5 MB.'); setBusy(false); return; }
     setBusy(true); setError('');
     try {
       const result = await api<Media>('admin/media' + (existing ? '/' + existing.id : ''), { method: 'POST', body: payload });
@@ -151,18 +176,40 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     event.stopPropagation();
-    await uploadFile(new FormData(event.currentTarget));
+    const payload = new FormData(event.currentTarget);
+    if (crop && preview) {
+      const output = canvas.current;
+      if (!output || !cropReady) return;
+      setBusy(true);
+      const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, 'image/webp', .9));
+      if (!blob) { setError('Crop gambar gagal. Silakan coba lagi.'); setBusy(false); return; }
+      payload.set('file', blob, blob.type === 'image/webp' ? 'gambar-crop.webp' : 'gambar-crop.png');
+    }
+    await uploadFile(payload);
   }
 
   return <form className="admin-form" onSubmit={submit}>
     {error && <StatusLine kind="error">{error}</StatusLine>}
-    {(preview || existing) && <Picture className="media-preview" image={preview ? { id: 0, url: preview, alt: 'Pratinjau gambar', mime: '' } : existing} />}
+    {!png && <label className="check-field"><input type="checkbox" checked={crop} disabled={busy}
+      onChange={event => { setCropReady(false); setCrop(event.target.checked); }} /> Crop gambar 1:1 sebelum unggah</label>}
+    {crop && preview && <fieldset className="admin-form-section" disabled={busy}>
+      <legend>Pratinjau crop 1:1</legend>
+      <canvas ref={canvas} aria-label="Hasil crop persegi" style={{ width: 'min(100%, 280px)', aspectRatio: '1', borderRadius: 10 }} />
+      <label>Perbesar <input type="range" min={100} max={300} value={zoom}
+        onChange={event => { setCropReady(false); setZoom(Number(event.target.value)); }} /></label>
+      <label>Posisi horizontal <input type="range" min={0} max={100} value={horizontal}
+        onChange={event => { setCropReady(false); setHorizontal(Number(event.target.value)); }} /></label>
+      <label>Posisi vertikal <input type="range" min={0} max={100} value={vertical}
+        onChange={event => { setCropReady(false); setVertical(Number(event.target.value)); }} /></label>
+    </fieldset>}
+    {(!crop || !preview) && (preview || existing) && <Picture className="media-preview" image={preview ? { id: 0, url: preview, alt: 'Pratinjau gambar', mime: '' } : existing} />}
     <label>{existing ? 'File pengganti (opsional)' : 'Pilih file'} <input type="file" name="file" required={!existing}
       accept={png ? 'image/png' : 'image/png,image/jpeg,image/webp'}
       disabled={busy} onChange={event => {
         const file = event.target.files?.[0];
+        setCropReady(false); setHorizontal(50); setVertical(50); setZoom(100); setError('');
         setPreview(file ? URL.createObjectURL(file) : '');
-        if (file && autoUpload && !existing) {
+        if (file && autoUpload && !existing && !crop) {
           const payload = new FormData();
           payload.set('file', file);
           const englishAlt = event.currentTarget.form?.elements.namedItem('alt_en');
@@ -172,11 +219,11 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
         }
       }} />
       <small>{png ? 'PNG' : 'PNG, JPEG, atau WebP'} · maksimal 5 MB</small></label>
-    {!existing && <label className="check-field"><input type="checkbox" checked={autoUpload} onChange={event => setAutoUpload(event.target.checked)} /> Unggah otomatis saat memilih file</label>}
+    {!existing && !crop && <label className="check-field"><input type="checkbox" checked={autoUpload} onChange={event => setAutoUpload(event.target.checked)} /> Unggah otomatis saat memilih file</label>}
     <label>Teks alternatif <input name="alt" required maxLength={200} defaultValue={existing?.alt} placeholder="Jelaskan isi gambar" /></label>
     <label>Teks alternatif Inggris (opsional)<input lang="en" name="alt_en" maxLength={200} defaultValue={existing?.alt_en} /></label>
     <div className="admin-form-actions"><button className="admin-button plain" type="button" onClick={onCancel} disabled={busy}>Batal</button>
-      <button className="admin-button primary" type="submit" disabled={busy}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : 'Simpan Media'}</button></div>
+      <button className="admin-button primary" type="submit" disabled={busy || Boolean(crop && preview && !cropReady)}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : 'Simpan Media'}</button></div>
   </form>;
 }
 
