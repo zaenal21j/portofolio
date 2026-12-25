@@ -11,7 +11,7 @@
   box-shadow: none;
   padding: 0;
   gap: clamp(.55rem, 1vw, .85rem);
-  font-size: clamp(.92rem, 1.25vw, 1.18rem);
+  font-size: clamp(1.05rem, 1.65vw, 1.45rem);
   font-weight: 600;
   line-height: 1.25;
 }
@@ -84,6 +84,7 @@
 @media (max-width: 680px) {
   .portfolio-site .site-header { padding-top: 14px; }
   .portfolio-site .site-header .public-brand { max-width: none; flex: 1 1 auto; }
+  .portfolio-site .site-header .public-brand { font-size: clamp(.94rem, 3.6vw, 1.2rem); }
   .portfolio-site .site-header .language-switch { margin-inline-start: 0; }
   .portfolio-site .slider-block .filter-key { padding-inline: .55rem; }
 }
