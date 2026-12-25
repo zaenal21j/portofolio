@@ -1,0 +1,77 @@
+/* Quiet typography and flat controls for the public landing page. */
+.portfolio-site .site-header {
+  justify-self: stretch;
+  gap: .5rem;
+  padding-top: clamp(18px, 3vh, 34px);
+}
+.portfolio-site .site-header .public-brand {
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: .55rem;
+  font-size: clamp(.9rem, 1.15vw, 1.05rem);
+  font-weight: 600;
+}
+.portfolio-site .site-header .public-brand > svg { width: 22px; }
+.portfolio-site .site-header .language-switch {
+  margin-inline-start: auto;
+  background: #fff;
+  border-color: var(--edge);
+}
+.portfolio-site .site-header .motion-control {
+  border-color: var(--edge);
+  box-shadow: none;
+}
+.portfolio-site .slider-block .hero-heading {
+  gap: 0;
+  margin-bottom: clamp(14px, 2.2vh, 24px);
+}
+.portfolio-site .slider-block .hero-heading .hero-icon { display: none; }
+.portfolio-site .slider-block .hero-heading h1 {
+  font-size: clamp(1.75rem, 2.8vw, 2.75rem);
+  line-height: 1.18;
+  letter-spacing: -.035em;
+}
+.portfolio-site .slider-block .hero-heading em { color: var(--blue-dark); }
+.portfolio-site .slider-block .hero-heading p {
+  font-family: var(--font-body);
+  font-size: clamp(.9rem, 1.15vw, 1.06rem);
+  margin-top: .5rem;
+  max-width: 52ch;
+  line-height: 1.55;
+}
+.portfolio-site .slider-block .category-tabs {
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: .35rem;
+  margin-bottom: clamp(14px, 2.4vh, 25px);
+}
+.portfolio-site .slider-block .filter-key {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  min-height: 44px;
+  padding-inline: clamp(.65rem, 1.15vw, 1.15rem);
+  color: var(--muted);
+  background: #fff;
+  box-shadow: none;
+  font-size: clamp(.76rem, .98vw, .92rem);
+  font-weight: 600;
+}
+.portfolio-site .slider-block .filter-key:hover { background: var(--accent-surface); }
+.portfolio-site .slider-block .filter-key.selected {
+  background: var(--blue);
+  border-color: var(--blue);
+  color: #fff;
+}
+.portfolio-site .slider-block .tab-indicator { background: var(--blue); }
+.portfolio-site .depth-scene .scene-sphere { opacity: .28; }
+.portfolio-site .depth-scene .scene-floor-track { opacity: .35; }
+.portfolio-site .depth-scene .scene-swell { opacity: .42; }
+@media (max-width: 680px) {
+  .portfolio-site .site-header { padding-top: 14px; }
+  .portfolio-site .site-header .public-brand { max-width: none; flex: 1 1 auto; }
+  .portfolio-site .site-header .language-switch { margin-inline-start: 0; }
+  .portfolio-site .slider-block .filter-key { padding-inline: .55rem; }
+}
