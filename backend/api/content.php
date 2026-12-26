@@ -104,7 +104,10 @@ function settings_data(): array
 function public_items(): array
 {
     $rows = decorate_media_rows(query("SELECT * FROM items WHERE status = 'published' ORDER BY FIELD(category, 'physical', 'digital', 'service'), id")->fetchAll());
+    $deliveryIds = delivery_installed() ? query('SELECT item_id FROM digital_delivery_products')->fetchAll(PDO::FETCH_COLUMN) : [];
+    $deliveryIds = array_map('intval', $deliveryIds);
     foreach ($rows as &$row) {
+        $row['digital_delivery'] = in_array((int) $row['id'], $deliveryIds, true);
         if (($row['demo_access'] ?? 'direct') === 'email') {
             $row['demo_email_available'] = $row['demo_url'] !== '' && demo_accounts($row) !== []
                 && demo_mail_ready();

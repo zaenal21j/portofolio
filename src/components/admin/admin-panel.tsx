@@ -13,6 +13,7 @@ import { Dashboard } from './dashboard';
 import { ContentManager } from './content-manager';
 import { MediaManager } from './media-manager';
 import { ProfileManager, SecurityManager, SettingsManager, SliderManager } from './configuration';
+import { DigitalDelivery } from './digital-delivery';
 import { SumopodSettings } from './sumopod-settings';
 
 const sections = {
@@ -159,7 +160,7 @@ export function AdminPanel() {
           {section === 'profile' && <ProfileManager notify={notify} />}
           {section === 'featured' && <SliderManager notify={notify} />}
           {section === 'settings' && <SettingsManager notify={notify} />}
-          {section === 'payments' && <SumopodSettings />}
+          {section === 'payments' && <div className="settings-stack"><DigitalDelivery /><SumopodSettings /></div>}
           {section === 'demoRequests' && <DemoRequests />}
           {section === 'security' && <SecurityManager notify={notify} />}
         </div>

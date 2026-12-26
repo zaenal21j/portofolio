@@ -6,6 +6,7 @@ return [
     'dsn' => 'mysql:host=localhost;dbname=CPANELUSER_portofolio;charset=utf8mb4',
     'db_user' => 'CPANELUSER_portofolio',
     'db_password' => '',
+    'delivery_mail' => ['from' => '', 'api_key' => ''],
     'demo_mail_from' => '', // Alamat pengirim yang disetujui oleh server mail hosting.
     'storage_dir' => '/home/CPANELUSER/portfolio-storage',
     'google_login' => [

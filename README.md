@@ -153,3 +153,22 @@ Jika aplikasi Google masih dalam mode Testing, tambahkan akun Gmail admin sebaga
 test user. Tombol Google muncul sesudah konfigurasi lengkap. Email Gmail yang
 terverifikasi harus cocok dengan admin aktif yang sudah terdaftar. Form kata sandi
 tetap tersedia.
+
+### Pengiriman produk digital
+
+Impor `backend/migrations/007-digital-delivery.sql` ke MySQL hosting. Tambahkan
+`delivery_mail.from` dan `delivery_mail.api_key` pada konfigurasi PHP privat.
+Gunakan alamat pengirim yang sudah diotorisasi oleh Resend. Kredensial pengiriman
+harus berada di luar document root dan repositori.
+
+Di **Admin → Pembayaran → Pengiriman produk digital**, pilih produk dan simpan
+link HTTPS serta pesan email. Pastikan metode pembayaran produk adalah **QRIS
+Sumopod** atau **QRIS manual**. Checkout meminta email pelanggan untuk produk
+yang memiliki konfigurasi pengiriman.
+
+Untuk Sumopod, webhook pembayaran yang berhasil memicu email otomatis.
+Integrasi Sumopod saat ini berjalan dalam mode sandbox. Untuk QRIS manual,
+cocokkan referensi dan jumlah dengan transaksi masuk sebelum menekan
+**Verifikasi dan kirim**. Gunakan satu transaksi masuk untuk satu pesanan.
+Jika layanan email gagal, tombol **Kirim ulang** tersedia untuk pesanan lunas.
+Status email diterima layanan berarti API penyedia sudah menerima pesan.

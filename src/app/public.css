@@ -263,3 +263,9 @@
 @media (prefers-reduced-motion: reduce) {
   .slide-lighting .slide-image-button::after { display: none; }
 }
+
+.digital-checkout form { display: grid; gap: .7rem; }
+.digital-checkout label { display: grid; gap: .35rem; }
+.digital-checkout input { border: 1px solid #bdcee5; border-radius: 9px; padding: .55rem; width: 100%; }
+.digital-checkout p { overflow-wrap: anywhere; }
+.digital-checkout-qris { height: min(35dvh, 320px); margin-block: .75rem; }

@@ -8,6 +8,7 @@ require __DIR__ . '/content.php';
 require __DIR__ . '/media.php';
 require __DIR__ . '/demo-access.php';
 require __DIR__ . '/sumopod.php';
+require __DIR__ . '/digital-delivery.php';
 
 api_headers();
 
@@ -21,6 +22,7 @@ try {
     if ($path === 'payments/sumopod/create' && $method === 'POST') send_json(sumopod_create());
     if ($path === 'payments/sumopod/status' && $method === 'GET') send_json(sumopod_status());
     if ($path === 'public/payment-config' && $method === 'GET') send_json(['enabled' => sumopod_ready()]);
+    if ($path === 'public/manual-checkout' && $method === 'POST') send_json(create_manual_delivery(), 201);
     if ($path === 'public/demo-access' && $method === 'POST') send_json(request_demo_access());
     if ($path === 'public/portfolio' && $method === 'GET') {
         send_json(get_public_portfolio());
@@ -78,6 +80,17 @@ try {
         $admin = active_admin();
         if ($method !== 'GET') {
             check_csrf();
+        }
+
+        if (str_starts_with($path, 'admin/digital-delivery')) {
+            if (!delivery_installed()) fail(503, 'DELIVERY_SCHEMA', 'Terapkan migrasi 007-digital-delivery.sql.');
+            if ($path === 'admin/digital-delivery' && $method === 'GET') {
+                send_json(['ready' => delivery_mail_config() !== null, 'products' => delivery_products(),
+                    'orders' => query("SELECT p.id,p.reference,p.status,p.amount,d.email,d.mode,d.title,d.status AS email_status
+                        FROM digital_deliveries d JOIN gateway_payments p ON p.id=d.payment_id ORDER BY p.id DESC LIMIT 100")->fetchAll()]);
+            }
+            if ($path === 'admin/digital-delivery' && $method === 'PUT') send_json(save_delivery_product($admin));
+            if ($path === 'admin/digital-delivery/verify' && $method === 'POST') send_json(verify_digital_delivery($admin));
         }
 
         if (preg_match('~^admin/(items|testimonials)(?:/([1-9][0-9]{0,9}))?$~D', $path, $matches)) {

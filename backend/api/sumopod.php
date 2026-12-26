@@ -83,14 +83,22 @@ function sumopod_create(): array
     if (!preg_match('/^[a-f0-9]{32,64}$/D', $key)) {
         invalid('Kode permintaan tidak valid.');
     }
-    $payment = transaction(function () use ($id, $key) {
+    rate_limit_login('sumopod-checkout', 'purchase');
+    $payment = transaction(function () use ($id, $key, $input) {
         $item = query("SELECT title, price, discount_price, hide_price, order_mode FROM items WHERE id=? AND status='published' FOR UPDATE", [$id])->fetch();
         if (!$item || $item['hide_price'] || $item['order_mode'] !== 'sumopod') {
             fail(404, 'NOT_FOUND', 'Produk tidak tersedia untuk pembayaran.');
         }
+        [$delivery, $email] = checkout_delivery($id, $input);
         $existing = query('SELECT * FROM gateway_payments WHERE request_key=?', [$key])->fetch();
         if ($existing) {
             if ((int) $existing['item_id'] !== $id) fail(409, 'CONFLICT', 'Kode permintaan telah digunakan.');
+            if (delivery_installed()) {
+                $record = query('SELECT mode,email FROM digital_deliveries WHERE payment_id=?', [$existing['id']])->fetch();
+                if ($record && ($record['mode'] !== 'sumopod' || $record['email'] !== $email)) {
+                    fail(409, 'CONFLICT', 'Kode checkout sudah digunakan.');
+                }
+            }
             return $existing;
         }
         $amount = (int) ($item['discount_price'] ?? $item['price']);
@@ -99,6 +107,7 @@ function sumopod_create(): array
         $secret = bin2hex(random_bytes(32));
         query("INSERT INTO gateway_payments (item_id, request_key, reference, access_key, amount, status) VALUES (?, ?, ?, ?, ?, 'creating')",
             [$id, $key, $reference, $secret, $amount]);
+        record_digital_delivery((int) db()->lastInsertId(), $item, $delivery, $email, 'sumopod');
         return query('SELECT * FROM gateway_payments WHERE reference=?', [$reference])->fetch();
     });
     if ($payment['status'] === 'creating') {
@@ -158,14 +167,20 @@ function sumopod_webhook(): never
     $reference = field_text($data, 'order_id', 'Referensi', 64, true);
     $provider = field_text($data, 'payment_id', 'ID pembayaran', 200, true);
     $amount = field_int($data, 'amount', 'Jumlah', 1, 2000000000);
-    transaction(function () use ($reference, $provider, $amount, $states, $type) {
+    $deliveryEnabled = delivery_installed();
+    $paymentId = transaction(function () use ($deliveryEnabled, $reference, $provider, $amount, $states, $type) {
         $row = query('SELECT * FROM gateway_payments WHERE reference=? FOR UPDATE', [$reference])->fetch();
         if (!$row || (int) $row['amount'] !== $amount || ($row['provider_id'] && $row['provider_id'] !== $provider)) {
             fail(409, 'PAYMENT_MISMATCH', 'Data pembayaran tidak cocok.');
         }
-        if ($row['status'] === 'paid') return;
+        if ($deliveryEnabled && query("SELECT 1 FROM digital_deliveries WHERE payment_id=? AND mode='manual'", [$row['id']])->fetchColumn()) {
+            fail(409, 'PAYMENT_MISMATCH', 'Pembayaran ini menggunakan verifikasi manual.');
+        }
+        if ($row['status'] === 'paid') return (int) $row['id'];
         query('UPDATE gateway_payments SET status=?, provider_id=? WHERE id=?', [$states[$type], $provider, $row['id']]);
+        return (int) $row['id'];
     });
+    if ($deliveryEnabled && $states[$type] === 'paid') send_digital_delivery($paymentId);
     send_json(['received' => true]);
 }
 

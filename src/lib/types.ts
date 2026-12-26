@@ -15,6 +15,7 @@ export type Media = ImageRef & {
 export type OrderMode = 'whatsapp' | 'consultation' | 'qris' | 'sumopod';
 export type DemoAccount = { label: string; username: string; password: string };
 export type Item = {
+  digital_delivery?: boolean;
   demo_access?: 'direct' | 'email'; demo_accounts?: DemoAccount[]; demo_email_available?: boolean;
   id: number; title: string; category: Category; description: string; details: string;
   discount_price?: number | null; hide_price?: boolean; order_mode?: OrderMode;
