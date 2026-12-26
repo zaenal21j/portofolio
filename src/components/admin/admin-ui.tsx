@@ -103,6 +103,7 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const [upload, setUpload] = useState(false);
+  const [cropSource, setCropSource] = useState<ImageRef>();
   const resource = useResource<PageResult<Media>>(open && !upload
     ? 'admin/media?' + new URLSearchParams({ q: search, page: String(page), ...(png ? { mime: 'image/png' } : {}) })
     : '');
@@ -110,17 +111,18 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
     <span className="field-label">{label}</span>
     <Picture className="media-preview" image={value} sizes="220px" />
     {value && <span className="muted media-alt">{value.alt}</span>}
-    <div className="inline-actions"><button className="admin-button plain" type="button" onClick={() => { setUpload(false); setOpen(true); }}>{value ? 'Ganti gambar' : 'Pilih gambar'}</button>
+    <div className="inline-actions"><button className="admin-button plain" type="button" onClick={() => { setCropSource(undefined); setUpload(false); setOpen(true); }}>{value ? 'Ganti gambar' : 'Pilih gambar'}</button>
+      {value && <button className="admin-button plain" type="button" onClick={() => { setCropSource(value); setUpload(true); setOpen(true); }}>Crop foto</button>}
       {value && <button className="admin-button plain" type="button" onClick={() => onChange(null)}>Lepas</button>}</div>
-    {open && <AdminDialog title={upload ? 'Unggah gambar' : 'Pilih gambar dari galeri'} close={() => setOpen(false)}>
-      {upload ? <MediaUpload png={png} onCancel={() => setUpload(false)} onSaved={media => { onChange(media); setOpen(false); notify('Gambar diunggah ke galeri.'); }} /> : <>
+    {open && <AdminDialog title={cropSource ? 'Crop foto' : upload ? 'Unggah gambar' : 'Pilih gambar dari galeri'} close={() => setOpen(false)}>
+      {upload ? <MediaUpload png={png} cropSource={cropSource} onCancel={() => { setCropSource(undefined); setUpload(false); }} onSaved={media => { onChange(media); setOpen(false); notify('Gambar diunggah ke galeri.'); }} /> : <>
         <div className="admin-toolbar"><SearchBox value={search} onChange={value => { setSearch(value); setPage(1); }} label="Cari media" />
           <button type="button" className="admin-button primary" onClick={() => setUpload(true)}><CloudUpload size={17} aria-hidden="true" />Unggah</button>
         </div>
         {resource.data ? <>
-          {resource.data.rows.length ? <div className="picker-grid">{resource.data.rows.map(media => <button type="button" key={media.id} className="picker-tile"
+          {resource.data.rows.length ? <div className="picker-grid">{resource.data.rows.map(media => <div key={media.id}><button type="button" className="picker-tile w-full"
             onClick={() => { onChange(media); setOpen(false); }}><Picture image={media} sizes="160px" /><span>{media.alt}</span>
-            {value?.id === media.id && <Check size={16} aria-label="Dipilih" />}</button>)}</div> : <StatusLine>Belum ada gambar yang sesuai.</StatusLine>}
+            {value?.id === media.id && <Check size={16} aria-label="Dipilih" />}</button><button type="button" className="admin-button plain" aria-label={'Crop foto '+ media.alt} onClick={() => { setCropSource(media); setUpload(true); }}>Crop foto</button></div>)}</div> : <StatusLine>Belum ada gambar yang sesuai.</StatusLine>}
           <Pagination result={resource.data} onPage={setPage} />
         </> : <ResourceStatus error={resource.error} reload={resource.reload} />}
       </>}
@@ -128,14 +130,15 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
   </div>;
 }
 
-export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
-  existing?: Media; png?: boolean; onSaved: (file: Media) => void; onCancel: () => void;
+export function MediaUpload({ existing, cropSource, png = false, onSaved, onCancel }: {
+  existing?: Media; cropSource?: ImageRef; png?: boolean; onSaved: (file: Media) => void; onCancel: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
-  const [autoUpload, setAutoUpload] = useState(!existing);
-  const [crop, setCrop] = useState(false);
+  const [autoUpload, setAutoUpload] = useState(!existing && !cropSource);
+  const [crop, setCrop] = useState(Boolean(cropSource));
+  const sourceUrl = preview || cropSource?.url;
   const [horizontal, setHorizontal] = useState(50);
   const [vertical, setVertical] = useState(50);
   const [zoom, setZoom] = useState(100);
@@ -144,21 +147,21 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
 
   useEffect(() => {
     const output = canvas.current;
-    if (!crop || !preview || !output) return;
+    if (!crop || !sourceUrl || !output) return;
     const context = output.getContext('2d');
     if (!context) return;
     const source = new Image();
     source.onload = () => {
       const side = Math.min(source.naturalWidth, source.naturalHeight) * 100 / zoom;
-      output.width = output.height = Math.min(1200, Math.max(1, Math.floor(side)));
+      output.width = output.height = Math.min(1200, Math.max(32, Math.floor(side)));
       context.drawImage(source, (source.naturalWidth - side) * horizontal / 100,
         (source.naturalHeight - side) * vertical / 100, side, side, 0, 0, output.width, output.height);
       setCropReady(true);
     };
     source.onerror = () => setError('Gambar tidak dapat dibuka untuk crop.');
-    source.src = preview;
+    source.src = sourceUrl;
     return () => { source.onload = null; source.onerror = null; };
-  }, [crop, preview, horizontal, vertical, zoom]);
+  }, [crop, sourceUrl, horizontal, vertical, zoom]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -177,11 +180,11 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
     event.preventDefault();
     event.stopPropagation();
     const payload = new FormData(event.currentTarget);
-    if (crop && preview) {
+    if (crop && sourceUrl) {
       const output = canvas.current;
       if (!output || !cropReady) return;
       setBusy(true);
-      const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, 'image/webp', .9));
+      const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, png ? 'image/png' : 'image/webp', .9));
       if (!blob) { setError('Crop gambar gagal. Silakan coba lagi.'); setBusy(false); return; }
       payload.set('file', blob, blob.type === 'image/webp' ? 'gambar-crop.webp' : 'gambar-crop.png');
     }
@@ -190,9 +193,9 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
 
   return <form className="admin-form" onSubmit={submit}>
     {error && <StatusLine kind="error">{error}</StatusLine>}
-    {!png && <label className="check-field"><input type="checkbox" checked={crop} disabled={busy}
+    {!cropSource && <label className="check-field"><input type="checkbox" checked={crop} disabled={busy}
       onChange={event => { setCropReady(false); setCrop(event.target.checked); }} /> Crop gambar 1:1 sebelum unggah</label>}
-    {crop && preview && <fieldset className="admin-form-section" disabled={busy}>
+    {crop && sourceUrl && <fieldset className="admin-form-section" disabled={busy}>
       <legend>Pratinjau crop 1:1</legend>
       <canvas ref={canvas} aria-label="Hasil crop persegi" style={{ width: 'min(100%, 280px)', aspectRatio: '1', borderRadius: 10 }} />
       <label>Perbesar <input type="range" min={100} max={300} value={zoom}
@@ -203,7 +206,7 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
         onChange={event => { setCropReady(false); setVertical(Number(event.target.value)); }} /></label>
     </fieldset>}
     {(!crop || !preview) && (preview || existing) && <Picture className="media-preview" image={preview ? { id: 0, url: preview, alt: 'Pratinjau gambar', mime: '' } : existing} />}
-    <label>{existing ? 'File pengganti (opsional)' : 'Pilih file'} <input type="file" name="file" required={!existing}
+    {!cropSource && <label>{existing ? 'File pengganti (opsional)' : 'Pilih file'} <input type="file" name="file" required={!existing}
       accept={png ? 'image/png' : 'image/png,image/jpeg,image/webp'}
       disabled={busy} onChange={event => {
         const file = event.target.files?.[0];
@@ -218,12 +221,12 @@ export function MediaUpload({ existing, png = false, onSaved, onCancel }: {
           void uploadFile(payload);
         }
       }} />
-      <small>{png ? 'PNG' : 'PNG, JPEG, atau WebP'} · maksimal 5 MB</small></label>
+      <small>{png ? 'PNG' : 'PNG, JPEG, atau WebP'} · maksimal 5 MB</small></label>}
     {!existing && !crop && <label className="check-field"><input type="checkbox" checked={autoUpload} onChange={event => setAutoUpload(event.target.checked)} /> Unggah otomatis saat memilih file</label>}
-    <label>Teks alternatif <input name="alt" required maxLength={200} defaultValue={existing?.alt} placeholder="Jelaskan isi gambar" /></label>
-    <label>Teks alternatif Inggris (opsional)<input lang="en" name="alt_en" maxLength={200} defaultValue={existing?.alt_en} /></label>
+    <label>Teks alternatif <input name="alt" required maxLength={200} defaultValue={existing?.alt ?? cropSource?.alt ?? (cropSource ? 'Foto produk' : '')} placeholder="Jelaskan isi gambar" /></label>
+    <label>Teks alternatif Inggris (opsional)<input lang="en" name="alt_en" maxLength={200} defaultValue={existing?.alt_en ?? cropSource?.alt_en} /></label>
     <div className="admin-form-actions"><button className="admin-button plain" type="button" onClick={onCancel} disabled={busy}>Batal</button>
-      <button className="admin-button primary" type="submit" disabled={busy || Boolean(crop && preview && !cropReady)}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : 'Simpan Media'}</button></div>
+      <button className="admin-button primary" type="submit" disabled={busy || Boolean(crop && sourceUrl && !cropReady)}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : cropSource ? 'Simpan Salinan Crop' : 'Simpan Media'}</button></div>
   </form>;
 }
 

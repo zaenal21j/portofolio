@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { CloudUpload, Images, Pencil, Trash2 } from 'lucide-react';
+import { CloudUpload, Crop, Images, Pencil, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import type { Media, PageResult } from '@/lib/types';
 import { Picture } from '@/components/ui/picture';
@@ -15,11 +15,12 @@ export function MediaManager({ create, onCreateHandled, initialSearch = '', noti
   const [mime, setMime] = useState('');
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState<Media | 'new'>();
+  const [cropSource, setCropSource] = useState<Media>();
   const [remove, setRemove] = useState<Media>();
   const result = useResource<PageResult<Media>>('admin/media?' + new URLSearchParams({ q: search, mime, page: String(page) }));
   const editing = editor ?? (create ? 'new' : undefined);
 
-  function close() { setEditor(undefined); onCreateHandled(); }
+  function close() { setEditor(undefined); setCropSource(undefined); onCreateHandled(); }
 
   return <section className="admin-card manager">
     <header className="manager-heading"><Images size={22} aria-hidden="true" /><div><h2>Galeri Media</h2><p>Unggah dan kelola gambar untuk portofolio.</p></div></header>
@@ -36,6 +37,7 @@ export function MediaManager({ create, onCreateHandled, initialSearch = '', noti
           <footer><span className="admin-pill">{image.usage ? 'Dipakai ' + image.usage : 'Belum digunakan'}</span>
             <div className="inline-actions">
               <button type="button" className="icon-button" onClick={() => setEditor(image)} aria-label={'Edit ' + image.name}><Pencil size={16} aria-hidden="true" /></button>
+              <button type="button" className="icon-button" onClick={() => setCropSource(image)} aria-label={'Crop ' + image.name}><Crop size={16} aria-hidden="true" /></button>
               <button type="button" className="icon-button icon-danger" onClick={() => setRemove(image)} disabled={image.usage > 0}
                 title={image.usage > 0 ? 'Lepaskan gambar dari konten terlebih dahulu' : undefined} aria-label={'Hapus ' + image.name}><Trash2 size={16} aria-hidden="true" /></button>
             </div></footer>
@@ -45,6 +47,9 @@ export function MediaManager({ create, onCreateHandled, initialSearch = '', noti
     </> : <ResourceStatus error={result.error} reload={result.reload} />}
     {editing && <AdminDialog title={editing === 'new' ? 'Unggah Media' : 'Edit Media'} close={close}>
       <MediaUpload existing={editing === 'new' ? undefined : editing} onCancel={close} onSaved={() => { notify('Media disimpan.'); close(); result.reload(); }} />
+    </AdminDialog>}
+    {cropSource && <AdminDialog title="Crop Foto Galeri" close={close}>
+      <MediaUpload cropSource={cropSource} onCancel={close} onSaved={() => { notify('Salinan crop disimpan ke galeri.'); close(); result.reload(); }} />
     </AdminDialog>}
     {remove && <ConfirmDelete label={remove.name} onClose={() => setRemove(undefined)} onDelete={async () => {
       await api('admin/media/' + remove.id, { method: 'DELETE' }); notify('Media dihapus.'); result.reload();
