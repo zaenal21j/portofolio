@@ -8,7 +8,7 @@ import { Picture } from '@/components/ui/picture';
 
 export function Brand({ name, logo }: { name: string; logo?: ImageRef | null }) {
   return <div className="public-brand">
-    {logo ? <Picture image={logo} className="brand-image" sizes="28px" /> : <Laptop size={25} aria-hidden="true" />}
+    {logo ? <Picture image={logo} preview={480} className="brand-image" sizes="28px" /> : <Laptop size={25} aria-hidden="true" />}
     <span>{name}</span>
   </div>;
 }

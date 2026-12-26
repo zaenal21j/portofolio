@@ -77,7 +77,7 @@ export function ProfilePortrait({ photo, animate, onOpen }: {
 
   const visual = <span className={'profile-visual' + (animate && image ? ' profile-in-motion' : '')} ref={frame}>
     {image && <canvas ref={glowRef} className="profile-glow" aria-hidden="true" />}
-    <Picture image={photo} className="profile-cutout" sizes={onOpen ? '(max-width: 680px) 72vw, 35vw' : '(max-width: 680px) 88vw, 27vw'}
+    <Picture image={photo} preview={onOpen ? 960 : undefined} className="profile-cutout" sizes={onOpen ? '(max-width: 680px) 72vw, 35vw' : '(max-width: 680px) 88vw, 27vw'}
       profile highPriority={Boolean(onOpen)} eager onLoad={setImage} />
   </span>;
 

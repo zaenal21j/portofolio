@@ -143,7 +143,7 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
       <div className="coverflow">
         {sideCards.map(({ item, side, direction }) => <button key={side} type="button" className={'slide-side side-' + side}
           aria-label={t('Pilih') + ' ' + item.title} tabIndex={-1} onClick={() => go(direction)}>
-          <span className="side-picture"><Picture image={item.image} eager /><CategoryBadge category={item.category} /></span>
+          <span className="side-picture"><Picture image={item.image} preview={480} eager /><CategoryBadge category={item.category} /></span>
           <strong>{item.title}</strong><small>{item.description}</small><ItemPrice item={item} />
         </button>)}
         <motion.article key={current.id} className={'slide-current' + (animate ? ' slide-lighting' : '')} aria-label={(active + 1) + ' ' + t('dari') + ' ' + count}
@@ -158,7 +158,7 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
           }}
           onPointerLeave={() => { tiltX.set(0); tiltY.set(0); }}>
           <button type="button" className="slide-image-button" aria-label={t('Detail') + ' ' + current.title} onClick={() => onDetail(current)}>
-            <Picture image={current.image} highPriority className="slide-picture" sizes="(max-width: 620px) 78vw, 480px" />
+            <Picture image={current.image} preview={960} highPriority className="slide-picture" sizes="(max-width: 620px) 78vw, 480px" />
             <CategoryBadge category={current.category} />
             <span className="slide-detail-icon" aria-hidden="true"><Expand size={16} /></span>
           </button>

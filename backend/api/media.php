@@ -161,6 +161,12 @@ function save_media(array $admin, ?int $id): array
 function remove_media_file(string $key): void
 {
     $path = media_path($key);
+    if ($path) {
+        foreach ([480, 960] as $edge) {
+            $preview = $path . '.preview-v1-' . $edge . '.webp';
+            if (is_file($preview)) @unlink($preview);
+        }
+    }
     if ($path && is_file($path) && !@unlink($path)) {
         error_log('Portfolio media file cleanup failed for ' . $key);
     }
@@ -189,6 +195,36 @@ function media_path(string $key): ?string
     return storage_dir() . DIRECTORY_SEPARATOR . $key;
 }
 
+function media_preview_path(string $original, int $edge): string
+{
+    $preview = $original . '.preview-v1-' . $edge . '.webp';
+    if (is_file($preview)) return $preview;
+    if (!is_callable('imagewebp')) return $original;
+    $bytes = @file_get_contents($original);
+    $image = $bytes === false ? false : @imagecreatefromstring($bytes);
+    if (!$image) return $original;
+
+    $width = imagesx($image);
+    $height = imagesy($image);
+    $scale = min(1, $edge / max($width, $height));
+    $scaled = imagescale($image, max(1, (int) round($width * $scale)), max(1, (int) round($height * $scale)));
+    if (!$scaled) return $original;
+    imagealphablending($scaled, false);
+    imagesavealpha($scaled, true);
+
+    $temporary = tempnam(dirname($original), '.preview-');
+    if ($temporary === false) return $original;
+    try {
+        if (!@imagewebp($scaled, $temporary, 78) || !filesize($temporary)
+            || filesize($temporary) >= filesize($original) || !@rename($temporary, $preview)) {
+            return $original;
+        }
+        return $preview;
+    } finally {
+        if (is_file($temporary)) unlink($temporary);
+    }
+}
+
 function show_media(int $id, string $key, bool $head): never
 {
     $row = query("SELECT m.mime,
@@ -206,8 +242,13 @@ function show_media(int $id, string $key, bool $head): never
     if (!$path || !is_file($path)) {
         fail(404, 'NOT_FOUND', 'Gambar tidak ditemukan.');
     }
+    $original = $path;
+    $edge = $_GET['preview'] ?? '';
+    if (in_array($edge, ['480', '960'], true)) {
+        $path = media_preview_path($original, (int) $edge);
+    }
     if ($row['visible']) {
-        $etag = '"' . $key . '"';
+        $etag = '"' . basename($path) . '"';
         header('Cache-Control: public, no-cache');
         header('ETag: ' . $etag);
         $matches = array_map('trim', explode(',', $_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
@@ -216,7 +257,7 @@ function show_media(int $id, string $key, bool $head): never
             exit;
         }
     }
-    header('Content-Type: ' . $row['mime']);
+    header('Content-Type: ' . ($path === $original ? $row['mime'] : 'image/webp'));
     header('Content-Length: ' . filesize($path));
     header("Content-Security-Policy: default-src 'none'; sandbox");
     if (!$head) {
