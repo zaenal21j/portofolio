@@ -158,7 +158,7 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
           }}
           onPointerLeave={() => { tiltX.set(0); tiltY.set(0); }}>
           <button type="button" className="slide-image-button" aria-label={t('Detail') + ' ' + current.title} onClick={() => onDetail(current)}>
-            <Picture image={current.image} eager className="slide-picture" sizes="(max-width: 620px) 78vw, 480px" />
+            <Picture image={current.image} highPriority className="slide-picture" sizes="(max-width: 620px) 78vw, 480px" />
             <CategoryBadge category={current.category} />
             <span className="slide-detail-icon" aria-hidden="true"><Expand size={16} /></span>
           </button>

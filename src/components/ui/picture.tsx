@@ -6,8 +6,8 @@ import { useLanguage } from '@/lib/language';
 import { useState } from 'react';
 import type { ImageRef } from '@/lib/types';
 
-export function Picture({ image, className = '', profile = false, eager = false, sizes = '350px', onLoad }: {
-  image?: ImageRef | null; className?: string; profile?: boolean; eager?: boolean; sizes?: string;
+export function Picture({ image, className = '', profile = false, eager = false, highPriority = false, sizes = '350px', onLoad }: {
+  image?: ImageRef | null; className?: string; profile?: boolean; eager?: boolean; highPriority?: boolean; sizes?: string;
   onLoad?: (image: HTMLImageElement) => void;
 }) {
   const { t } = useLanguage();
@@ -15,7 +15,7 @@ export function Picture({ image, className = '', profile = false, eager = false,
   const Fallback = profile ? UserRound : ImageIcon;
   return <span className={'picture ' + className}>
     {image?.url && failed !== image.url
-      ? <Image src={image.url} alt={image.alt} fill draggable={false} sizes={sizes} loading={eager ? 'eager' : 'lazy'}
+      ? <Image src={image.url} alt={image.alt} fill draggable={false} sizes={sizes} loading={eager || highPriority ? 'eager' : 'lazy'} fetchPriority={highPriority ? 'high' : undefined}
         onLoad={onLoad ? event => onLoad(event.currentTarget) : undefined}
         onError={() => setFailed(image.url)} />
       : <span className="image-fallback" aria-label={t(profile ? 'Foto profil belum tersedia' : 'Gambar belum tersedia')} role="img">

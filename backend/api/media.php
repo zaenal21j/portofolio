@@ -206,6 +206,16 @@ function show_media(int $id, string $key, bool $head): never
     if (!$path || !is_file($path)) {
         fail(404, 'NOT_FOUND', 'Gambar tidak ditemukan.');
     }
+    if ($row['visible']) {
+        $etag = '"' . $key . '"';
+        header('Cache-Control: public, no-cache');
+        header('ETag: ' . $etag);
+        $matches = array_map('trim', explode(',', $_SERVER['HTTP_IF_NONE_MATCH'] ?? ''));
+        if (in_array($etag, $matches, true) || in_array('W/' . $etag, $matches, true) || in_array('*', $matches, true)) {
+            http_response_code(304);
+            exit;
+        }
+    }
     header('Content-Type: ' . $row['mime']);
     header('Content-Length: ' . filesize($path));
     header("Content-Security-Policy: default-src 'none'; sandbox");

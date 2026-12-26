@@ -139,3 +139,11 @@
 @media (max-width: 680px) {
   .portfolio-site .slider-block .slide-current { width: 80%; }
 }
+
+@media (min-width: 900px) {
+  .portfolio-site .site-header .public-brand > span:not(.picture) {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
