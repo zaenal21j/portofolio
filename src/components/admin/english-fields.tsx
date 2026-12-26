@@ -12,7 +12,7 @@ export const profileEnglish: Field[] = [
   ['name', 'Nama', 120], ['location', 'Domisili', 120], ['experience', 'Durasi pengalaman', 120],
   ['availability', 'Status', 120], ['description', 'Deskripsi', 4000, 4], ['skills', 'Keahlian (satu per baris)', 2430, 4],
 ];
-export const settingsEnglish: Field[] = [['brand', 'Nama brand', 80], ['seo_title', 'Judul halaman', 110], ['seo_description', 'Deskripsi SEO', 250, 3]];
+export const settingsEnglish: Field[] = [['featured_title', 'Judul slider beranda', 100], ['brand', 'Nama brand', 80], ['seo_title', 'Judul halaman', 110], ['seo_description', 'Deskripsi SEO', 250, 3]];
 
 export function readEnglish(fields: FormData, definitions: Field[]) {
   return Object.fromEntries(definitions.map(([name]) => {

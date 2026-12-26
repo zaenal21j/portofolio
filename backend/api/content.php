@@ -94,6 +94,8 @@ function settings_data(): array
     $row = query('SELECT brand, whatsapp, email, socials, seo_title, seo_description, animation, tone, slider_interval, logo_id, english FROM settings WHERE id = 1')->fetch();
     $row['socials'] = json_decode($row['socials'], false, 32, JSON_THROW_ON_ERROR);
     $row['english'] = read_english($row);
+    $row['featured_title'] = $row['english']->featured_title_default ?? '';
+    unset($row['english']->featured_title_default);
     $row['animation'] = (bool) $row['animation'];
     $row['slider_interval'] = (int) $row['slider_interval'];
     $row['logo_id'] = $row['logo_id'] ? (int) $row['logo_id'] : null;
@@ -150,7 +152,7 @@ function english_fields(array $input, string $table): ?string
     if (!is_array($english)) invalid('Format terjemahan tidak valid.');
     $limits = match ($table) {
         'profile' => ['name' => 120, 'description' => 4000, 'location' => 120, 'experience' => 120, 'availability' => 120],
-        'settings' => ['brand' => 80, 'seo_title' => 110, 'seo_description' => 250],
+        'settings' => ['featured_title' => 100, 'brand' => 80, 'seo_title' => 110, 'seo_description' => 250],
         'items' => ['title' => 150, 'description' => 2500, 'details' => 4000, 'order_message' => 500],
         'testimonials' => ['role' => 150, 'review' => 2500],
     };
@@ -237,7 +239,14 @@ function save_settings(array $admin): array
         $values[] = field_media($input, 'logo_id');
         query('UPDATE settings SET brand=?, whatsapp=?, email=?, socials=?, seo_title=?, seo_description=?, animation=?, tone=?, logo_id=? WHERE id=1', $values);
         $english = english_fields($input, 'settings');
-        if ($english !== null) query('UPDATE settings SET english=? WHERE id=1', [$english]);
+        if ($english !== null || array_key_exists('featured_title', $input)) {
+            $previous = read_english(query('SELECT english FROM settings WHERE id=1')->fetch());
+            $translations = $english === null ? $previous : json_decode($english, false, 32, JSON_THROW_ON_ERROR);
+            $translations->featured_title_default = array_key_exists('featured_title', $input)
+                ? field_text($input, 'featured_title', 'Judul slider', 100)
+                : ($previous->featured_title_default ?? '');
+            query('UPDATE settings SET english=? WHERE id=1', [json_encode($translations, JSON_THROW_ON_ERROR)]);
+        }
         audit($admin, 'update', 'settings', $values[0]);
         return settings_data();
     });

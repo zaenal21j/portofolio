@@ -37,10 +37,11 @@ export type Profile = {
   english?: Partial<Pick<Profile, 'name' | 'description' | 'location' | 'experience' | 'availability' | 'skills' | 'history'>>;
 };
 export type Settings = {
+  featured_title?: string;
   brand: string; whatsapp: string; email: string; socials: Socials; seo_title: string;
   seo_description: string; animation: boolean; tone: Tone; slider_interval: number;
   logo_id: number | null; logo: ImageRef | null;
-  english?: Partial<Pick<Settings, 'brand' | 'seo_title' | 'seo_description'>>;
+  english?: Partial<Pick<Settings, 'brand' | 'seo_title' | 'seo_description' | 'featured_title'>>;
 };
 export type Featured = { item_id: number; active: boolean };
 export type Portfolio = {

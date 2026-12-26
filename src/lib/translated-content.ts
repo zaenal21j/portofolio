@@ -36,6 +36,7 @@ function englishProfile(profile: Profile): Profile {
 function englishSettings(settings: Settings): Settings {
   return {
     ...settings,
+    featured_title: settings.english?.featured_title || settings.featured_title,
     brand: settings.english?.brand || settings.brand,
     seo_title: settings.english?.seo_title || settings.seo_title,
     seo_description: settings.english?.seo_description || settings.seo_description,

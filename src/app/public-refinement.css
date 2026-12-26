@@ -154,3 +154,9 @@
   height: clamp(44px, 4vw, 56px);
   flex-shrink: 0;
 }
+
+.portfolio-site .slider-block .hero-heading h1.hero-heading-long {
+  font-size: clamp(1.35rem, 2.25vw, 2.15rem);
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}

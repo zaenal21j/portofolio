@@ -39,8 +39,8 @@ export function CategoryBadge({ category }: { category: Category }) {
   return <span className="category-badge"><Icon size={15} aria-hidden="true" />{t(categories[category])}</span>;
 }
 
-export function Slider({ items, number, interval, animate, paused, loading, onDetail }: {
-  items: Item[]; number: string; interval: number; animate: boolean; paused: boolean; loading: boolean; onDetail: (item: Item) => void;
+export function Slider({ heading, items, number, interval, animate, paused, loading, onDetail }: {
+  heading?: string; items: Item[]; number: string; interval: number; animate: boolean; paused: boolean; loading: boolean; onDetail: (item: Item) => void;
 }) {
   const { t, language } = useLanguage();
   const [filter, setFilter] = useState<Filter>('all');
@@ -128,14 +128,14 @@ export function Slider({ items, number, interval, animate, paused, loading, onDe
     ...(count > 2 ? [{ item: filtered[(active + 1) % count], side: 'next', direction: 1 }] : []),
   ] : [];
 
-  return <section className="slider-block" aria-roledescription={t('karusel')} aria-label={t('Produk Unggulan')}
+  return <section className="slider-block" aria-roledescription={t('karusel')} aria-label={heading || t('Produk Unggulan')}
     onKeyDown={handleKey} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
     onFocusCapture={() => setFocus(true)} onBlurCapture={event => {
       if (!event.currentTarget.contains(event.relatedTarget)) setFocus(false);
     }}>
     <div className="hero-heading">
       <span className="hero-icon"><Sparkles size={26} aria-hidden="true" /></span>
-      <div><h1>{language === 'en' ? 'Featured ' : 'Produk '}<em>{language === 'en' ? 'Products' : 'Unggulan'}</em></h1></div>
+      <div><h1 className={heading && heading.length > 24 ? 'hero-heading-long' : undefined}>{heading || <>{language === 'en' ? 'Featured ' : 'Produk '}<em>{language === 'en' ? 'Products' : 'Unggulan'}</em></>}</h1></div>
     </div>
     <CategoryFilter filter={filter} onChange={value => { setFilter(value); setSelectedId(undefined); }}
       scope="slider-category" animate={animate} />

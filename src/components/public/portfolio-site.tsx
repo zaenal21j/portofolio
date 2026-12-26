@@ -223,7 +223,7 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
             <button type="button" onClick={() => { setFailure(undefined); setRequest(value => value + 1); }}>{t('Coba lagi')}</button>
             {!data && <button type="button" onClick={() => setDemo(value => !value)}>{t(demo ? 'Tutup contoh' : 'Lihat contoh')}</button>}
           </div>}
-          <Slider items={featured} number={settings?.whatsapp ?? ''} animate={animate} loading={!data && !error && !demo}
+          <Slider heading={settings?.featured_title} items={featured} number={settings?.whatsapp ?? ''} animate={animate} loading={!data && !error && !demo}
             interval={settings?.slider_interval ?? 6500} paused={isOpen} onDetail={openDetail} />
           <ProfilePortrait key={visibleData?.profile.photo?.url} photo={visibleData?.profile.photo} animate={animate && !isOpen}
             onOpen={event => select('about', event.currentTarget)} />

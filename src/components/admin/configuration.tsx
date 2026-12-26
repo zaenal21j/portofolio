@@ -164,6 +164,7 @@ function SettingsForm({ settings, notify }: { settings: Settings; notify: Notify
         <div className="admin-form">
           <div className="admin-fields">
             <label>Nama Brand<input name="brand" required maxLength={80} defaultValue={settings.brand} /></label>
+            <label>Judul Slider Beranda<input name="featured_title" maxLength={100} defaultValue={settings.featured_title} placeholder="Produk Unggulan" /><small>Kosongkan untuk memakai judul bawaan.</small></label>
             <label>Nomor WhatsApp<input name="whatsapp" inputMode="tel" pattern="[1-9][0-9]{7,14}" maxLength={15} defaultValue={settings.whatsapp} /><small>Nomor internasional tanpa tambah atau spasi.</small></label>
             <label>Email<input name="email" type="email" maxLength={180} defaultValue={settings.email} /></label>
             <label>Tema Warna <span className="theme-picker">
