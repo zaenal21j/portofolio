@@ -54,8 +54,13 @@ function checkout_delivery(int $itemId, array $input): array
     $product = delivery_installed()
         ? query('SELECT product_url,message FROM digital_delivery_products WHERE item_id=?', [$itemId])->fetch() : false;
     if (!$product) return [null, ''];
-    if (!delivery_mail_config()) fail(503, 'DELIVERY_UNAVAILABLE', 'Pengiriman produk via email belum siap.');
-    return [$product, field_email($input, 'email', true)];
+    $config = delivery_mail_config();
+    if (!$config) fail(503, 'DELIVERY_UNAVAILABLE', 'Pengiriman produk via email belum siap.');
+    $email = strtolower(field_email($input, 'email', true));
+    if (!empty($config['test_recipient']) && strtolower($config['test_recipient']) !== $email) {
+        fail(503, 'DELIVERY_TEST_MODE', 'Checkout produk digital sedang dalam tahap pengujian.');
+    }
+    return [$product, $email];
 }
 
 function create_manual_delivery(): array
@@ -98,6 +103,7 @@ function send_digital_delivery(int $id): void
     try {
         if (!$config) return;
         $row = query('SELECT d.*,p.reference FROM digital_deliveries d JOIN gateway_payments p ON p.id=d.payment_id WHERE p.id=?', [$id])->fetch();
+        if (!empty($config['test_recipient']) && strtolower($config['test_recipient']) !== strtolower($row['email'])) return;
         $body = ($row['message'] ?: 'Terima kasih. Pembayaran Anda sudah terverifikasi.') . "\n\n"
             . $row['title'] . "\nReferensi: " . $row['reference'] . "\nLink produk: " . $row['product_url'];
         $curl = curl_init('https://api.resend.com/emails');
