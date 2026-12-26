@@ -34,6 +34,15 @@ const sections = {
 
 type Section = keyof typeof sections;
 
+const navigationGroups = [
+  { label: 'Ringkasan', entries: ['dashboard'] },
+  { label: 'Produk dan layanan', entries: ['items', 'physical', 'digital', 'service'] },
+  { label: 'Konten website', entries: ['profile', 'featured', 'media', 'testimonials'] },
+  { label: 'Transaksi dan permintaan', entries: ['payments', 'demoRequests'] },
+  { label: 'Pengaturan dan akun', entries: ['settings', 'security'] },
+] as const satisfies readonly { label: string; entries: readonly Section[] }[];
+
+
 function sectionFromHash(): Section {
   const hash = location.hash.slice(1);
   return Object.hasOwn(sections, hash) ? hash as Section : 'dashboard';
@@ -121,12 +130,17 @@ export function AdminPanel() {
       onKeyDown={event => { if (event.key === 'Escape') { setMobile(false); document.getElementById('admin-menu-toggle')?.focus(); } }}>
       <div className="admin-brand">{logo ? <Picture image={logo} className="admin-identity-logo" sizes="48px" /> : <BriefcaseBusiness size={29} aria-hidden="true" />}<div><strong>Portofolio Admin</strong><small>Kelola Konten Portofolio</small></div>
         <button type="button" className="icon-button sidebar-close" aria-label="Tutup sidebar" onClick={() => setMobile(false)}><X size={18} aria-hidden="true" /></button></div>
-      <nav aria-label="Navigasi admin">{(Object.keys(sections) as Section[]).map(value => {
-        const { icon: Icon, label } = sections[value];
-        return <button key={value} type="button" aria-current={section === value ? 'page' : undefined} onClick={() => navigate(value)}>
-          <Icon size={21} aria-hidden="true" /><span>{label}</span>{value === 'items' && <ChevronRight className="sidebar-chevron" size={15} aria-hidden="true" />}
-        </button>;
-      })}</nav>
+      <nav aria-label="Navigasi admin">
+        {navigationGroups.map(group => <div key={group.label} className="admin-nav-group" role="group" aria-label={group.label}>
+          <p className="admin-nav-label">{group.label}</p>
+          {group.entries.map(value => {
+            const { icon: Icon, label } = sections[value];
+            return <button key={value} type="button" aria-current={section === value ? 'page' : undefined} onClick={() => navigate(value)}>
+              <Icon size={19} aria-hidden="true" /><span>{label}</span>
+            </button>;
+          })}
+        </div>)}
+      </nav>
       <div className="sidebar-waves" aria-hidden="true" />
     </aside>
     <main className="admin-main">
