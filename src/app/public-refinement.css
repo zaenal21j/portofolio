@@ -5,6 +5,8 @@
   padding-top: clamp(18px, 3vh, 34px);
 }
 .portfolio-site .site-header .public-brand {
+  max-width: none;
+  flex: 1 1 auto;
   border: 0;
   border-radius: 0;
   background: none;
@@ -83,7 +85,6 @@
 .portfolio-site .depth-scene .scene-swell { opacity: .42; }
 @media (max-width: 680px) {
   .portfolio-site .site-header { padding-top: 14px; }
-  .portfolio-site .site-header .public-brand { max-width: none; flex: 1 1 auto; }
   .portfolio-site .site-header .public-brand { font-size: clamp(.94rem, 3.6vw, 1.2rem); }
   .portfolio-site .site-header .language-switch { margin-inline-start: 0; }
   .portfolio-site .slider-block .filter-key { padding-inline: .55rem; }
