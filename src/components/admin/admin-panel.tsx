@@ -162,7 +162,8 @@ export function AdminPanel() {
           {section === 'settings' && <SettingsManager notify={notify} />}
           {section === 'payments' && <div className="settings-stack"><DigitalDelivery /><SumopodSettings /></div>}
           {section === 'demoRequests' && <DemoRequests />}
-          {section === 'security' && <SecurityManager notify={notify} />}
+          {section === 'security' && <SecurityManager notify={notify} email={session.user.email} onEmailChanged={email =>
+            setSession(current => current?.user ? { ...current, user: { ...current.user, email } } : current)} />}
         </div>
       </div>
       {notice && <div className="admin-toast"><StatusLine kind="success">{notice}</StatusLine><button className="icon-button" type="button"

@@ -255,8 +255,9 @@ function SliderForm({ data, notify }: { data: FeaturedData; notify: Notify }) {
 const actions: Record<string, string> = { create: 'Tambah', update: 'Perbarui', replace: 'Ganti gambar', reorder: 'Atur slider', delete: 'Hapus', password: 'Ubah kata sandi', logout: 'Keluar' };
 const entities: Record<string, string> = { items: 'Produk & Karya', testimonials: 'Testimoni', featured: 'Slider', media: 'Media', profile: 'Profil', settings: 'Pengaturan', security: 'Keamanan' };
 
-export function SecurityManager({ notify }: { notify: Notify }) {
+export function SecurityManager({ notify, email, onEmailChanged }: { notify: Notify; email: string; onEmailChanged: (email: string) => void }) {
   const save = useSave('admin/password', notify, 'POST');
+  const emailSave = useSave('admin/email', notify, 'POST');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
   const audit = useResource<PageResult<Audit>>('admin/audit?' + new URLSearchParams({ q: search, page: String(page) }));
@@ -279,6 +280,22 @@ export function SecurityManager({ notify }: { notify: Notify }) {
           <label>Konfirmasi Kata Sandi Baru<input name="confirmation" type="password" autoComplete="new-password" required minLength={12} maxLength={72} /></label>
         </div>
         <div className="admin-form-actions"><SaveButton busy={save.busy}>Ubah Kata Sandi</SaveButton></div>
+      </form>
+    </section>
+    <section className="admin-card manager">
+      <header className="manager-heading"><div><h2>Ubah Email Login</h2>
+        <p>Email login saat ini <strong>{email}</strong>. Jika memakai Google SSO, akun Google harus cocok dengan email baru.</p>
+      </div></header>
+      <form className="admin-form" onSubmit={async event => {
+        event.preventDefault();
+        const form = event.currentTarget;
+        const result = await emailSave.save<{ email: string }>(Object.fromEntries(new FormData(form)), 'Email login diperbarui.');
+        if (result) { onEmailChanged(result.email); form.reset(); audit.reload(); }
+      }}>
+        {emailSave.error && <StatusLine kind="error">{emailSave.error}</StatusLine>}
+        <label>Email Login Baru<input name="email" type="email" autoComplete="email" maxLength={180} required /></label>
+        <label>Kata Sandi Saat Ini<input name="current_password" type="password" autoComplete="current-password" maxLength={1024} required /></label>
+        <div className="admin-form-actions"><SaveButton busy={emailSave.busy}>Ubah Email Login</SaveButton></div>
       </form>
     </section>
     <section className="admin-card manager"><header className="manager-heading"><div><h2>Log Audit</h2><p>Riwayat perubahan konten dan aktivitas keamanan.</p></div></header>

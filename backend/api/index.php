@@ -173,6 +173,7 @@ try {
         if ($path === 'admin/audit' && $method === 'GET') {
             send_json(get_audit());
         }
+        if ($path === 'admin/email' && $method === 'POST') change_admin_email($admin);
         if ($path === 'admin/password' && $method === 'POST') {
             change_password($admin);
         }

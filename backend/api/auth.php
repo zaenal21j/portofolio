@@ -162,6 +162,35 @@ function change_password(array $admin): never
     send_json(['csrf' => csrf_token()]);
 }
 
+function change_admin_email(array $admin): never
+{
+    $input = payload();
+    $email = strtolower(field_email($input, 'email', true));
+    $password = $input['current_password'] ?? null;
+    rate_limit_login((string) $admin['id'], 'admin-email');
+
+    try {
+        $updated = transaction(function () use ($admin, $email, $password) {
+            $row = query('SELECT * FROM admins WHERE id=? AND active=1 FOR UPDATE', [$admin['id']])->fetch();
+            if (!$row || !is_string($password) || strlen($password) > 1024
+                || !password_verify($password, $row['password_hash'])) {
+                invalid('Kata sandi saat ini tidak sesuai.');
+            }
+            if (strtolower($row['email']) === $email) invalid('Masukkan alamat email yang berbeda.');
+            query('UPDATE admins SET email=?, session_version=session_version+1 WHERE id=?', [$email, $admin['id']]);
+            audit($admin, 'update', 'security', 'Email login admin diperbarui');
+            $row['session_version']++;
+            $row['email'] = $email;
+            return $row;
+        });
+    } catch (PDOException $error) {
+        if (($error->errorInfo[1] ?? null) === 1062) fail(409, 'EMAIL_IN_USE', 'Email sudah digunakan oleh akun admin lain.');
+        throw $error;
+    }
+    establish_admin_session($updated);
+    send_json(['email' => $email, 'csrf' => csrf_token()]);
+}
+
 function create_first_admin(string $username, string $email, string $password): void
 {
     if (!preg_match('/^[a-zA-Z0-9][a-zA-Z0-9_.-]{2,59}$/D', $username)) {
