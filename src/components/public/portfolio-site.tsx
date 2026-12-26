@@ -119,7 +119,7 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
   }), []);
 
   useEffect(() => {
-    const brand = settings?.brand ?? translate(language, 'Portofolio Profesional');
+    const brand = settings?.brand ?? 'Premiumweb';
     const product = visibleData?.items.find(item => String(item.id) === adId);
     document.title = product ? product.title + ' | ' + brand : settings?.seo_title || brand;
     const description = document.querySelector('meta[name="description"]');
@@ -193,7 +193,7 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
     return <main className={'portfolio-site ad-site tone-' + (settings?.tone ?? 'royal')} data-motion={animate ? 'on' : 'off'}>
       <div className="ad-frame">
         <header className="ad-heading">
-          <a href="/" aria-label={t('Beranda')}><Brand name={settings?.brand ?? t('Portofolio Profesional')} logo={settings?.logo} /></a>
+          <a href="/" aria-label={t('Beranda')}>{settings ? <Brand name={settings.brand} logo={settings.logo} /> : <span className="brand-placeholder" aria-hidden="true" />}</a>
           <LanguageSwitch onChange={changeLanguage} />
         </header>
         <article className="public-card ad-product">
@@ -209,7 +209,7 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
       data-motion={animate ? 'on' : 'off'} onPointerMove={move} onPointerLeave={reset}>
       <DepthScene x={x} y={y} animate={animate} />
       <div className="site-frame">
-        <header className="site-header" inert={isOpen} aria-hidden={isOpen}><Brand name={settings?.brand ?? t('Portofolio Profesional')} logo={settings?.logo} />
+        <header className="site-header" inert={isOpen} aria-hidden={isOpen}>{settings ? <Brand name={settings.brand} logo={settings.logo} /> : <span className="brand-placeholder" aria-hidden="true" />}
           <LanguageSwitch onChange={changeLanguage} />
           {demo && <span className="demo-pill">{t('Pratinjau contoh')}</span>}
           {motionAvailable && <button className="motion-control" type="button" onClick={() => setMotionPaused(value => !value)}

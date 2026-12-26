@@ -3,7 +3,7 @@ import type { Metadata } from 'next';
 import './globals.css';
 
 export const metadata: Metadata = {
-  title: 'Portofolio Profesional',
+  title: 'Premiumweb',
   description: 'Koleksi produk fisik, karya digital, dan layanan jasa.',
   icons: { icon: '/icon.svg' },
 };

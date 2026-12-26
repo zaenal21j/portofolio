@@ -147,3 +147,10 @@
     text-overflow: ellipsis;
   }
 }
+
+.brand-placeholder {
+  display: block;
+  width: clamp(42px, 4vw, 56px);
+  height: clamp(44px, 4vw, 56px);
+  flex-shrink: 0;
+}
