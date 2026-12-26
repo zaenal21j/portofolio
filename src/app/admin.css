@@ -63,3 +63,10 @@
 @keyframes admin-dialog-reveal { from { opacity: 0; transform: translateY(12px) scale(.98); } to { opacity: 1; transform: none; } }
 @keyframes admin-backdrop-reveal { from { opacity: 0; } to { opacity: 1; } }
 @keyframes admin-sidebar-reveal { from { translate: -100% 0; } to { translate: 0 0; } }
+
+.admin-identity-logo {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+}
+.admin-identity-logo > img { object-fit: contain; }

@@ -1,5 +1,8 @@
 'use client';
 
+import { useSiteLogo } from '@/components/ui/site-logo';
+import { Picture } from '@/components/ui/picture';
+
 import { useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, BriefcaseBusiness, Eye, EyeOff, LockKeyhole } from 'lucide-react';
 import { api, ApiError, errorMessage } from '@/lib/api';
@@ -11,6 +14,7 @@ const demoPassword = process.env.NEXT_PUBLIC_DEMO_PASSWORD;
 const demoLogin = process.env.NEXT_PUBLIC_DEMO_LOGIN === 'true';
 
 export function AdminLogin() {
+  const logo = useSiteLogo();
   const [googleLogin, setGoogleLogin] = useState(false);
   const [show, setShow] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'setup' | 'error'>('loading');
@@ -54,7 +58,7 @@ export function AdminLogin() {
 
   return <main className="admin-theme login-screen">
     <section className="admin-card login-card">
-      <div className="login-brand"><BriefcaseBusiness size={28} aria-hidden="true" /></div>
+      <div className="login-brand">{logo ? <Picture image={logo} className="admin-identity-logo" sizes="48px" /> : <BriefcaseBusiness size={28} aria-hidden="true" />}</div>
       <h1>Portofolio Admin</h1><p>Masuk untuk mengelola konten portofolio.</p>
       {state === 'loading' && <StatusLine kind="loading">Memeriksa koneksi backend…</StatusLine>}
       {(state === 'setup' || state === 'error') && <>

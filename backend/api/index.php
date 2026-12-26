@@ -26,7 +26,8 @@ try {
         send_json(get_public_portfolio());
     }
     if ($path === 'public/theme' && $method === 'GET') {
-        send_json(['tone' => query('SELECT tone FROM settings WHERE id = 1')->fetchColumn()]);
+        $identity = query('SELECT tone, logo_id FROM settings WHERE id = 1')->fetch();
+        send_json(['tone' => $identity['tone'], 'logo' => media_ref($identity['logo_id'] ? (int) $identity['logo_id'] : null)]);
     }
     if (preg_match('~^media/([1-9][0-9]{0,9})/([a-z0-9.]+)$~D', $path, $matches) && in_array($method, ['GET', 'HEAD'], true)) {
         show_media((int) $matches[1], $matches[2], $method === 'HEAD');

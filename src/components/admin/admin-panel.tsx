@@ -1,5 +1,8 @@
 'use client';
 
+import { useSiteLogo } from '@/components/ui/site-logo';
+import { Picture } from '@/components/ui/picture';
+
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
 import { ArrowUpRight, Box, BriefcaseBusiness, ChevronRight, Headphones, House, Images, Layers, LockKeyhole, LogOut, Menu, Monitor, Search, Settings, Star, UserRound, X } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
@@ -36,6 +39,7 @@ function sectionFromHash(): Section {
 }
 
 export function AdminPanel() {
+  const logo = useSiteLogo();
   const [session, setSession] = useState<Session>();
   const [sessionError, setSessionError] = useState('');
   const [revision, setRevision] = useState(0);
@@ -114,7 +118,7 @@ export function AdminPanel() {
     {mobile && <button className="admin-nav-scrim" aria-label="Tutup menu" onClick={() => setMobile(false)} />}
     <aside id="admin-sidebar" className={'admin-sidebar ' + (mobile ? 'sidebar-open' : '')} aria-label="Sidebar admin"
       onKeyDown={event => { if (event.key === 'Escape') { setMobile(false); document.getElementById('admin-menu-toggle')?.focus(); } }}>
-      <div className="admin-brand"><BriefcaseBusiness size={29} aria-hidden="true" /><div><strong>Portofolio Admin</strong><small>Kelola Konten Portofolio</small></div>
+      <div className="admin-brand">{logo ? <Picture image={logo} className="admin-identity-logo" sizes="48px" /> : <BriefcaseBusiness size={29} aria-hidden="true" />}<div><strong>Portofolio Admin</strong><small>Kelola Konten Portofolio</small></div>
         <button type="button" className="icon-button sidebar-close" aria-label="Tutup sidebar" onClick={() => setMobile(false)}><X size={18} aria-hidden="true" /></button></div>
       <nav aria-label="Navigasi admin">{(Object.keys(sections) as Section[]).map(value => {
         const { icon: Icon, label } = sections[value];

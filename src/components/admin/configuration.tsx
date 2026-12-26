@@ -1,5 +1,7 @@
 'use client';
 
+import { publishSiteLogo } from '@/components/ui/site-logo';
+
 import { useState, type FormEvent } from 'react';
 import { ArrowDown, ArrowUp, GripVertical, LockKeyhole, Plus, Save, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
@@ -148,7 +150,10 @@ function SettingsForm({ settings, notify }: { settings: Settings; notify: Notify
     const result = await save.save<Settings>({
       ...Object.fromEntries(fields), english: readEnglish(fields, settingsEnglish), socials: readSocials(fields), animation: fields.has('animation'), logo_id: fieldId(logo),
     }, 'Pengaturan disimpan.');
-    if (result) updateTheme(result.tone);
+    if (result) {
+      updateTheme(result.tone);
+      publishSiteLogo(result.logo);
+    }
   }
   return <section className="admin-card manager">
     <header className="manager-heading"><div><h2>Pengaturan Website</h2><p>Identitas brand, informasi kontak, dan preferensi tema.</p></div></header>
