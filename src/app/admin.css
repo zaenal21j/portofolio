@@ -135,3 +135,27 @@
   23%, 37% { opacity: .85; }
   50%, 100% { background-position: 0 0; opacity: 0; }
 }
+
+.media-crop-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: 1rem;
+}
+.media-crop-preview {
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  background: var(--canvas);
+  border-radius: 10px;
+  padding: .65rem;
+}
+.media-crop-preview canvas {
+  max-width: 100%;
+  max-height: min(36dvh, 340px);
+  object-fit: contain;
+}
+.media-crop-controls { display: grid; gap: .55rem; align-content: start; }
+.media-crop-controls input[type="range"] { min-height: 30px; padding: 0; accent-color: var(--blue); }
+@media (max-width: 600px) {
+  .media-crop-layout { grid-template-columns: minmax(0, 1fr); }
+}

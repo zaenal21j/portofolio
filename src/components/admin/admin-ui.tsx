@@ -130,6 +130,8 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
   </div>;
 }
 
+const cropRatios = { '1:1': 1, '4:3': 4 / 3, '16:9': 16 / 9, '3:2': 3 / 2, '4:5': 4 / 5, '9:16': 9 / 16 };
+
 export function MediaUpload({ existing, cropSource, png = false, onSaved, onCancel }: {
   existing?: Media; cropSource?: ImageRef; png?: boolean; onSaved: (file: Media) => void; onCancel: () => void;
 }) {
@@ -139,6 +141,7 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
   const [autoUpload, setAutoUpload] = useState(!existing && !cropSource);
   const [crop, setCrop] = useState(Boolean(cropSource));
   const sourceUrl = preview || cropSource?.url;
+  const [ratio, setRatio] = useState<keyof typeof cropRatios | "original">("original");
   const [horizontal, setHorizontal] = useState(50);
   const [vertical, setVertical] = useState(50);
   const [zoom, setZoom] = useState(100);
@@ -152,16 +155,20 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
     if (!context) return;
     const source = new Image();
     source.onload = () => {
-      const side = Math.min(source.naturalWidth, source.naturalHeight) * 100 / zoom;
-      output.width = output.height = Math.min(1200, Math.max(32, Math.floor(side)));
-      context.drawImage(source, (source.naturalWidth - side) * horizontal / 100,
-        (source.naturalHeight - side) * vertical / 100, side, side, 0, 0, output.width, output.height);
+      const aspect = ratio === 'original' ? source.naturalWidth / source.naturalHeight : cropRatios[ratio];
+      const width = Math.min(source.naturalWidth, source.naturalHeight * aspect) * 100 / zoom;
+      const height = width / aspect;
+      const scale = Math.min(1, 1200 / Math.max(width, height));
+      output.width = Math.max(1, Math.round(width * scale));
+      output.height = Math.max(1, Math.round(height * scale));
+      context.drawImage(source, (source.naturalWidth - width) * horizontal / 100,
+        (source.naturalHeight - height) * vertical / 100, width, height, 0, 0, output.width, output.height);
       setCropReady(true);
     };
     source.onerror = () => setError('Gambar tidak dapat dibuka untuk crop.');
     source.src = sourceUrl;
     return () => { source.onload = null; source.onerror = null; };
-  }, [crop, sourceUrl, horizontal, vertical, zoom]);
+  }, [crop, sourceUrl, horizontal, vertical, zoom, ratio]);
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -183,6 +190,10 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
     if (crop && sourceUrl) {
       const output = canvas.current;
       if (!output || !cropReady) return;
+      if (Math.min(output.width, output.height) < 32) {
+        setError('Hasil crop terlalu kecil. Kurangi zoom atau pilih rasio lain.');
+        return;
+      }
       setBusy(true);
       const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, png ? 'image/png' : 'image/webp', .9));
       if (!blob) { setError('Crop gambar gagal. Silakan coba lagi.'); setBusy(false); return; }
@@ -194,16 +205,27 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
   return <form className="admin-form" onSubmit={submit}>
     {error && <StatusLine kind="error">{error}</StatusLine>}
     {!cropSource && <label className="check-field"><input type="checkbox" checked={crop} disabled={busy}
-      onChange={event => { setCropReady(false); setCrop(event.target.checked); }} /> Crop gambar 1:1 sebelum unggah</label>}
+      onChange={event => { setCropReady(false); setCrop(event.target.checked); }} /> Crop gambar sebelum unggah</label>}
     {crop && sourceUrl && <fieldset className="admin-form-section" disabled={busy}>
-      <legend>Pratinjau crop 1:1</legend>
-      <canvas ref={canvas} aria-label="Hasil crop persegi" style={{ width: 'min(100%, 280px)', aspectRatio: '1', borderRadius: 10 }} />
+      <legend>Pratinjau crop</legend>
+      <div className="media-crop-layout">
+      <div className="media-crop-preview"><canvas ref={canvas} aria-label="Hasil crop" /></div>
+      <div className="media-crop-controls">
+      <label>Rasio foto<select value={ratio} onChange={event => {
+        setCropReady(false);
+        setError('');
+        setRatio(event.target.value as typeof ratio);
+      }}>
+        <option value="original">Rasio asli</option>
+        {Object.keys(cropRatios).map(value => <option key={value}>{value}</option>)}
+      </select></label>
       <label>Perbesar <input type="range" min={100} max={300} value={zoom}
         onChange={event => { setCropReady(false); setZoom(Number(event.target.value)); }} /></label>
       <label>Posisi horizontal <input type="range" min={0} max={100} value={horizontal}
         onChange={event => { setCropReady(false); setHorizontal(Number(event.target.value)); }} /></label>
       <label>Posisi vertikal <input type="range" min={0} max={100} value={vertical}
         onChange={event => { setCropReady(false); setVertical(Number(event.target.value)); }} /></label>
+      </div></div>
     </fieldset>}
     {(!crop || !preview) && (preview || existing) && <Picture className="media-preview" image={preview ? { id: 0, url: preview, alt: 'Pratinjau gambar', mime: '' } : existing} />}
     {!cropSource && <label>{existing ? 'File pengganti (opsional)' : 'Pilih file'} <input type="file" name="file" required={!existing}
