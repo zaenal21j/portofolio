@@ -159,3 +159,36 @@
 @media (max-width: 600px) {
   .media-crop-layout { grid-template-columns: minmax(0, 1fr); }
 }
+
+.media-crop-preview { justify-items: center; }
+.media-crop-stage {
+  position: relative;
+  overflow: hidden;
+  width: fit-content;
+  max-width: 100%;
+  line-height: 0;
+}
+.media-crop-source {
+  display: block;
+  max-width: 100%;
+  max-height: min(45dvh, 400px);
+  width: auto;
+  height: auto;
+  user-select: none;
+}
+.media-crop-frame {
+  position: absolute;
+  outline: 2px solid white;
+  outline-offset: -2px;
+  box-shadow: 0 0 0 150vmax #10234085;
+}
+.media-crop-move, .media-crop-resize { touch-action: none; position: absolute; }
+.media-crop-move { inset: 0; width: 100%; cursor: move; }
+.media-crop-resize {
+  right: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  cursor: nwse-resize;
+  background: radial-gradient(circle, white 0 34%, var(--blue) 36% 52%, transparent 54%);
+}

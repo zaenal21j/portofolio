@@ -87,6 +87,7 @@ try {
         }
 
         if ($path === 'admin/github-import' && $method === 'POST') send_json(github_repository_metadata());
+        if ($path === 'admin/visitor-stats/enable' && $method === 'POST') send_json(enable_visitor_stats());
         if ($path === 'admin/visitor-stats' && $method === 'GET') send_json(visitor_stats());
 
         if (str_starts_with($path, 'admin/digital-delivery')) {

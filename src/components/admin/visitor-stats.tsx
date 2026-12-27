@@ -1,5 +1,7 @@
 'use client';
 
+import { api, errorMessage } from '@/lib/api';
+import { StatusLine } from '@/components/ui/status';
 import { useState } from 'react';
 import { ResourceStatus, useResource } from './admin-ui';
 
@@ -29,6 +31,8 @@ function dateRange(days: number) {
 
 export function VisitorStatsPanel() {
   const [range, setRange] = useState(() => dateRange(7));
+  const [enabling, setEnabling] = useState(false);
+  const [setupError, setSetupError] = useState('');
   const [page, setPage] = useState(1);
   const resource = useResource<VisitorStats>('admin/visitor-stats?' + new URLSearchParams({ ...range, page: String(page) }));
   const data = resource.data;
@@ -56,6 +60,19 @@ export function VisitorStatsPanel() {
       <label className="field-label">Sampai tanggal<input type="date" name="to" defaultValue={range.to} required /></label>
       <button type="submit" className="admin-button primary">Terapkan filter</button>
     </form>
+    {setupError && <StatusLine kind="error">{setupError}</StatusLine>}
+    {!data && resource.error?.includes('008-visitor-stats.sql') && <button type="button" className="admin-button primary" disabled={enabling} onClick={async () => {
+      setEnabling(true);
+      setSetupError('');
+      try {
+        await api('admin/visitor-stats/enable', { method: 'POST' });
+        resource.reload();
+      } catch (failure) {
+        setSetupError(errorMessage(failure));
+      } finally {
+        setEnabling(false);
+      }
+    }}>{enabling ? 'Menyiapkan statistik…' : 'Aktifkan Statistik Pengunjung'}</button>}
     {!data ? <ResourceStatus error={resource.error} reload={resource.reload} /> : <>
       <div className="admin-fields">
         <section className="admin-form-section"><h3>Kunjungan</h3><strong>{number.format(data.totals.visits)}</strong></section>

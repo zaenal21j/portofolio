@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useId, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent, type FormEvent, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import { Check, ChevronLeft, ChevronRight, CloudUpload, Search, X } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
@@ -141,34 +141,46 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
   const [autoUpload, setAutoUpload] = useState(!existing && !cropSource);
   const [crop, setCrop] = useState(Boolean(cropSource));
   const sourceUrl = preview || cropSource?.url;
-  const [ratio, setRatio] = useState<keyof typeof cropRatios | "original">("original");
-  const [horizontal, setHorizontal] = useState(50);
-  const [vertical, setVertical] = useState(50);
-  const [zoom, setZoom] = useState(100);
-  const canvas = useRef<HTMLCanvasElement>(null);
-  const [cropReady, setCropReady] = useState(false);
+  const [ratio, setRatio] = useState<keyof typeof cropRatios | 'original' | 'free'>('original');
+  const [frame, setFrame] = useState({ x: 0, y: 0, w: 1, h: 1 });
+  const [loadedSource, setLoadedSource] = useState<string>();
+  const image = useRef<HTMLImageElement>(null);
+  const stage = useRef<HTMLDivElement>(null);
+  const gesture = useRef<{ x: number; y: number; frame: typeof frame; resize: boolean } | null>(null);
+  const cropReady = loadedSource === sourceUrl;
 
-  useEffect(() => {
-    const output = canvas.current;
-    if (!crop || !sourceUrl || !output) return;
-    const context = output.getContext('2d');
-    if (!context) return;
-    const source = new Image();
-    source.onload = () => {
-      const aspect = ratio === 'original' ? source.naturalWidth / source.naturalHeight : cropRatios[ratio];
-      const width = Math.min(source.naturalWidth, source.naturalHeight * aspect) * 100 / zoom;
-      const height = width / aspect;
-      const scale = Math.min(1, 1200 / Math.max(width, height));
-      output.width = Math.max(1, Math.round(width * scale));
-      output.height = Math.max(1, Math.round(height * scale));
-      context.drawImage(source, (source.naturalWidth - width) * horizontal / 100,
-        (source.naturalHeight - height) * vertical / 100, width, height, 0, 0, output.width, output.height);
-      setCropReady(true);
-    };
-    source.onerror = () => setError('Gambar tidak dapat dibuka untuk crop.');
-    source.src = sourceUrl;
-    return () => { source.onload = null; source.onerror = null; };
-  }, [crop, sourceUrl, horizontal, vertical, zoom, ratio]);
+  function resetFrame(next: typeof ratio, photo: HTMLImageElement) {
+    const ratioInImage = next === 'free' || next === 'original'
+      ? 1 : cropRatios[next] * photo.naturalHeight / photo.naturalWidth;
+    const w = Math.min(1, ratioInImage);
+    const h = Math.min(1, 1 / ratioInImage);
+    setFrame({ x: (1 - w) / 2, y: (1 - h) / 2, w, h });
+  }
+
+  function startGesture(event: PointerEvent<HTMLButtonElement>, resize: boolean) {
+    if (event.button !== 0 || busy) return;
+    event.stopPropagation();
+    event.currentTarget.setPointerCapture(event.pointerId);
+    gesture.current = { x: event.clientX, y: event.clientY, frame, resize };
+  }
+
+  function moveGesture(event: PointerEvent<HTMLButtonElement>) {
+    const start = gesture.current;
+    const bounds = stage.current?.getBoundingClientRect();
+    if (!start || !bounds?.width || !bounds.height) return;
+    const dx = (event.clientX - start.x) / bounds.width;
+    const dy = (event.clientY - start.y) / bounds.height;
+    const { x, y, w, h } = start.frame;
+    if (!start.resize) {
+      setFrame({ x: Math.max(0, Math.min(1 - w, x + dx)), y: Math.max(0, Math.min(1 - h, y + dy)), w, h });
+    } else if (ratio === 'free') {
+      setFrame({ x, y, w: Math.max(.03, Math.min(1 - x, w + dx)), h: Math.max(.03, Math.min(1 - y, h + dy)) });
+    } else {
+      const change = Math.abs(dx / w) >= Math.abs(dy / h) ? dx / w : dy / h;
+      const scale = Math.min((1 - x) / w, (1 - y) / h, Math.max(.08, 1 + change));
+      setFrame({ x, y, w: w * scale, h: h * scale });
+    }
+  }
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
@@ -188,12 +200,22 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
     event.stopPropagation();
     const payload = new FormData(event.currentTarget);
     if (crop && sourceUrl) {
-      const output = canvas.current;
-      if (!output || !cropReady) return;
+      const photo = image.current;
+      if (!photo || !cropReady) return;
+      const output = document.createElement('canvas');
+      const width = frame.w * photo.naturalWidth;
+      const height = frame.h * photo.naturalHeight;
+      const scale = Math.min(1, 1200 / Math.max(width, height));
+      output.width = Math.round(width * scale);
+      output.height = Math.round(height * scale);
+      const context = output.getContext('2d');
+      if (!context) { setError('Crop gambar tidak tersedia di browser ini.'); return; }
       if (Math.min(output.width, output.height) < 32) {
         setError('Hasil crop terlalu kecil. Kurangi zoom atau pilih rasio lain.');
         return;
       }
+      context.drawImage(photo, frame.x * photo.naturalWidth, frame.y * photo.naturalHeight,
+        width, height, 0, 0, output.width, output.height);
       setBusy(true);
       const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, png ? 'image/png' : 'image/webp', .9));
       if (!blob) { setError('Crop gambar gagal. Silakan coba lagi.'); setBusy(false); return; }
@@ -205,37 +227,50 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
   return <form className="admin-form" onSubmit={submit}>
     {error && <StatusLine kind="error">{error}</StatusLine>}
     {!cropSource && <label className="check-field"><input type="checkbox" checked={crop} disabled={busy}
-      onChange={event => { setCropReady(false); setCrop(event.target.checked); }} /> Crop gambar sebelum unggah</label>}
+      onChange={event => { setLoadedSource(undefined); setCrop(event.target.checked); }} /> Crop gambar sebelum unggah</label>}
     {crop && sourceUrl && <fieldset className="admin-form-section" disabled={busy}>
       <legend>Pratinjau crop</legend>
-      <div className="media-crop-layout">
-      <div className="media-crop-preview"><canvas ref={canvas} aria-label="Hasil crop" /></div>
-      <div className="media-crop-controls">
       <label>Rasio foto<select value={ratio} onChange={event => {
-        const nextRatio = event.target.value as typeof ratio;
-        if (nextRatio !== ratio) {
-          setCropReady(false);
-          setError('');
-          setRatio(nextRatio);
-        }
+        const next = event.target.value as typeof ratio;
+        setRatio(next);
+        if (image.current && cropReady) resetFrame(next, image.current);
       }}>
         <option value="original">Rasio asli</option>
+        <option value="free">Bebas</option>
         {Object.keys(cropRatios).map(value => <option key={value}>{value}</option>)}
       </select></label>
-      <label>Perbesar <input type="range" min={100} max={300} value={zoom}
-        onChange={event => { setCropReady(false); setZoom(Number(event.target.value)); }} /></label>
-      <label>Posisi horizontal <input type="range" min={0} max={100} value={horizontal}
-        onChange={event => { setCropReady(false); setHorizontal(Number(event.target.value)); }} /></label>
-      <label>Posisi vertikal <input type="range" min={0} max={100} value={vertical}
-        onChange={event => { setCropReady(false); setVertical(Number(event.target.value)); }} /></label>
-      </div></div>
+      <small>Geser bingkai untuk memindahkan area crop. Tarik sudut kanan bawah untuk mengubah ukurannya.</small>
+      <div className="media-crop-preview">
+        <div className="media-crop-stage" ref={stage}>
+          {/* The crop stage follows the intrinsic dimensions of the source image. */}
+          <img key={sourceUrl} className="media-crop-source" src={sourceUrl} alt="Foto untuk crop" draggable={false}
+            onLoad={event => { image.current = event.currentTarget; resetFrame(ratio, event.currentTarget); setLoadedSource(sourceUrl); }}
+            onError={() => { setLoadedSource(undefined); setError('Foto gagal dimuat untuk crop.'); }} />
+          {cropReady && <div className="media-crop-frame" style={{
+            left: frame.x * 100 + '%', top: frame.y * 100 + '%', width: frame.w * 100 + '%', height: frame.h * 100 + '%',
+          }}>
+            <button type="button" className="media-crop-move" aria-label="Geser bingkai crop"
+              onPointerDown={event => startGesture(event, false)} onPointerMove={moveGesture} onLostPointerCapture={() => { gesture.current = null; }}
+              onKeyDown={event => {
+                const dx = event.key === 'ArrowRight' ? .02 : event.key === 'ArrowLeft' ? -.02 : 0;
+                const dy = event.key === 'ArrowDown' ? .02 : event.key === 'ArrowUp' ? -.02 : 0;
+                if (!dx && !dy) return;
+                event.preventDefault();
+                setFrame(current => ({ ...current, x: Math.max(0, Math.min(1 - current.w, current.x + dx)),
+                  y: Math.max(0, Math.min(1 - current.h, current.y + dy)) }));
+              }} />
+            <button type="button" className="media-crop-resize" aria-label="Ubah ukuran bingkai crop"
+              onPointerDown={event => startGesture(event, true)} onPointerMove={moveGesture} onLostPointerCapture={() => { gesture.current = null; }} />
+          </div>}
+        </div>
+      </div>
     </fieldset>}
     {(!crop || !preview) && (preview || existing) && <Picture className="media-preview" image={preview ? { id: 0, url: preview, alt: 'Pratinjau gambar', mime: '' } : existing} />}
     {!cropSource && <label>{existing ? 'File pengganti (opsional)' : 'Pilih file'} <input type="file" name="file" required={!existing}
       accept={png ? 'image/png' : 'image/png,image/jpeg,image/webp'}
       disabled={busy} onChange={event => {
         const file = event.target.files?.[0];
-        setCropReady(false); setHorizontal(50); setVertical(50); setZoom(100); setError('');
+        setLoadedSource(undefined); setError('');
         setPreview(file ? URL.createObjectURL(file) : '');
         if (file && autoUpload && !existing && !crop) {
           const payload = new FormData();

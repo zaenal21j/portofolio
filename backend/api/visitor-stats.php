@@ -1,6 +1,30 @@
 <?php
 declare(strict_types=1);
 
+function enable_visitor_stats(): array
+{
+    try {
+        db()->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS visitor_events (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  visited_at DATETIME NOT NULL,
+  ip VARBINARY(16) NOT NULL,
+  country CHAR(2) DEFAULT NULL,
+  device VARCHAR(12) NOT NULL,
+  browser VARCHAR(20) NOT NULL,
+  source_host VARCHAR(253) NOT NULL DEFAULT '',
+  INDEX visitor_time (visited_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL);
+    } catch (PDOException $error) {
+        if (in_array($error->errorInfo[1] ?? null, [1044, 1142], true)) {
+            fail(403, 'VISITORS_PERMISSION', 'User MySQL memerlukan izin CREATE. Impor 008-visitor-stats.sql lewat phpMyAdmin cPanel.');
+        }
+        throw $error;
+    }
+    return ['enabled' => true];
+}
+
 function record_visitor(): void
 {
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
