@@ -9,6 +9,7 @@ require __DIR__ . '/media.php';
 require __DIR__ . '/demo-access.php';
 require __DIR__ . '/sumopod.php';
 require __DIR__ . '/digital-delivery.php';
+require __DIR__ . '/visitor-stats.php';
 
 api_headers();
 
@@ -25,7 +26,9 @@ try {
     if ($path === 'public/manual-checkout' && $method === 'POST') send_json(create_manual_delivery(), 201);
     if ($path === 'public/demo-access' && $method === 'POST') send_json(request_demo_access());
     if ($path === 'public/portfolio' && $method === 'GET') {
-        send_json(get_public_portfolio());
+        $portfolio = get_public_portfolio();
+        if (($_GET['visit'] ?? '') === '1') record_visitor();
+        send_json($portfolio);
     }
     if ($path === 'public/theme' && $method === 'GET') {
         $identity = query('SELECT tone, logo_id FROM settings WHERE id = 1')->fetch();
@@ -81,6 +84,8 @@ try {
         if ($method !== 'GET') {
             check_csrf();
         }
+
+        if ($path === 'admin/visitor-stats' && $method === 'GET') send_json(visitor_stats());
 
         if (str_starts_with($path, 'admin/digital-delivery')) {
             if (!delivery_installed()) fail(503, 'DELIVERY_SCHEMA', 'Terapkan migrasi 007-digital-delivery.sql.');

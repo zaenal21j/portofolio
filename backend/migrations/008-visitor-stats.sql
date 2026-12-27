@@ -1,0 +1,10 @@
+CREATE TABLE IF NOT EXISTS visitor_events (
+  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  visited_at DATETIME NOT NULL,
+  ip VARBINARY(16) NOT NULL,
+  country CHAR(2) DEFAULT NULL,
+  device VARCHAR(12) NOT NULL,
+  browser VARCHAR(20) NOT NULL,
+  source_host VARCHAR(253) NOT NULL DEFAULT '',
+  INDEX visitor_time (visited_at, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;

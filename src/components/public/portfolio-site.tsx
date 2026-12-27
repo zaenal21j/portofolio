@@ -107,7 +107,7 @@ function Portfolio({ changeLanguage }: { changeLanguage: (language: Language) =>
         if (!response.ok) throw new Error('Portfolio content unavailable');
         return response.json() as Promise<Portfolio>;
       })
-      : api<Portfolio>('public/portfolio', options);
+      : api<Portfolio>(request === 0 ? 'public/portfolio?visit=1' : 'public/portfolio', options);
     load.then(result => {
       setData(result); setFailure(undefined); setDemo(false);
     }).catch(error => { if (!controller.signal.aborted) setFailure({ error }); });

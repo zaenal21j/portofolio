@@ -13,6 +13,7 @@ import { Dashboard } from './dashboard';
 import { ContentManager } from './content-manager';
 import { MediaManager } from './media-manager';
 import { ProfileManager, SecurityManager, SettingsManager, SliderManager } from './configuration';
+import { VisitorStatsPanel } from './visitor-stats';
 import { DigitalDelivery } from './digital-delivery';
 import { SumopodSettings } from './sumopod-settings';
 
@@ -26,6 +27,7 @@ const sections = {
   featured: { label: 'Slider Unggulan', icon: Images, description: 'Pilih produk unggulan yang tampil di beranda.' },
   testimonials: { label: 'Testimoni', icon: Star, description: 'Kelola ulasan dan pengalaman klien.' },
   media: { label: 'Galeri / Media', icon: Images, description: 'Atur aset yang dipakai pada portofolio.' },
+  visitors: { label: 'Statistik Pengunjung', icon: UserRound, description: 'Pantau kunjungan, negara asal, dan perangkat.' },
   settings: { label: 'Pengaturan', icon: Settings, description: 'Kelola identitas website dan preferensi tampilan.' },
   payments: { label: 'Pembayaran', icon: LockKeyhole, description: 'Konfigurasi Sumopod dan pantau transaksi.' },
   demoRequests: { label: 'Permintaan Demo', icon: Monitor, description: 'Riwayat permintaan akun demo lewat email.' },
@@ -35,7 +37,7 @@ const sections = {
 type Section = keyof typeof sections;
 
 const navigationGroups = [
-  { label: 'Ringkasan', entries: ['dashboard'] },
+  { label: 'Ringkasan', entries: ['dashboard', 'visitors'] },
   { label: 'Produk dan layanan', entries: ['items', 'physical', 'digital', 'service'] },
   { label: 'Konten website', entries: ['profile', 'featured', 'media', 'testimonials'] },
   { label: 'Transaksi dan permintaan', entries: ['payments', 'demoRequests'] },
@@ -174,6 +176,7 @@ export function AdminPanel() {
           {section === 'profile' && <ProfileManager notify={notify} />}
           {section === 'featured' && <SliderManager notify={notify} />}
           {section === 'settings' && <SettingsManager notify={notify} />}
+          {section === 'visitors' && <VisitorStatsPanel />}
           {section === 'payments' && <div className="settings-stack"><DigitalDelivery /><SumopodSettings /></div>}
           {section === 'demoRequests' && <DemoRequests />}
           {section === 'security' && <SecurityManager notify={notify} email={session.user.email} onEmailChanged={email =>
