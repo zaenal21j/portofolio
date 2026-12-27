@@ -89,6 +89,32 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
   const [status, setStatus] = useState(existing?.status ?? 'draft');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const [repo, setRepo] = useState('');
+  const [token, setToken] = useState('');
+  const [importing, setImporting] = useState(false);
+  const [importNote, setImportNote] = useState('');
+  const [title, setTitle] = useState(item?.title ?? '');
+  const [description, setDescription] = useState(item?.description ?? '');
+  const [technologies, setTechnologies] = useState(item?.technologies?.join('\n') ?? '');
+
+  async function importGitHub() {
+    setImporting(true); setError(''); setImportNote('');
+    try {
+      const result = await api<{ title: string; description: string; technologies: string; private: boolean }>(
+        'admin/github-import', { method: 'POST', body: { repository: repo, token } });
+      setTitle(result.title);
+      setDescription(result.description);
+      setTechnologies(result.technologies);
+      setHiddenPrice(true);
+      setStatus('draft');
+      setImportNote(result.private ? 'Repositori privat dimuat. Tinjau informasi sebelum menerbitkan.' : 'Metadata GitHub dimuat. Lengkapi dan simpan proyek.');
+    } catch (failure) {
+      setError(errorMessage(failure));
+    } finally {
+      setToken(''); setImporting(false);
+    }
+  }
+
   const isItem = mode === 'items';
   const englishDefinitions = isItem ? itemEnglish : testimonialEnglish;
 
@@ -109,12 +135,22 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
   return <form className="admin-form" onSubmit={save}>
     <p className="muted">Status terbit membuat konten tampil di website.</p>
     {error && <StatusLine kind="error">{error}</StatusLine>}
+    {isItem && !existing && <details className="admin-form-section">
+      <summary>Tarik proyek dari GitHub</summary>
+      <label>URL repositori<input value={repo} onChange={event => setRepo(event.target.value)} placeholder="https://github.com/pemilik/repositori" /></label>
+      <label>Token GitHub untuk repositori privat<input type="password" autoComplete="off" value={token} onChange={event => setToken(event.target.value)} />
+        <small>Gunakan token fine-grained untuk repositori yang dipilih. Token digunakan sekali dan dibersihkan setelah impor.</small></label>
+      <button type="button" className="admin-button plain" disabled={busy || importing || !repo.trim()} onClick={() => void importGitHub()}>
+        {importing ? 'Mengambil data…' : 'Ambil metadata'}
+      </button>
+      {importNote && <StatusLine kind="success">{importNote}</StatusLine>}
+    </details>}
     <div className="admin-edit-grid">
       <MediaPicker label={isItem ? 'Gambar produk' : 'Avatar'} value={image} onChange={setImage} notify={notify} />
       <div className="admin-form">
         <div className="admin-fields">
           {isItem ? <>
-            <label>Nama Produk<input name="title" required maxLength={150} defaultValue={item?.title} /></label>
+            <label>Nama Produk<input name="title" required maxLength={150} value={title} onChange={event => setTitle(event.target.value)} /></label>
             <label>Kategori<select name="category" defaultValue={item?.category ?? editor.category ?? 'physical'}>
               {Object.entries(categories).map(([key, value]) => <option value={key} key={key}>{value}</option>)}
             </select></label>
@@ -131,7 +167,7 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
           </select></label>
         </div>
         {isItem ? <>
-          <label>Deskripsi<textarea name="description" required rows={3} maxLength={2500} defaultValue={item?.description} /></label>
+          <label>Deskripsi<textarea name="description" required rows={3} maxLength={2500} value={description} onChange={event => setDescription(event.target.value)} /></label>
           <label>Detail Produk atau Cakupan Layanan<textarea name="details" rows={3} maxLength={4000} defaultValue={item?.details} /></label>
         </> : <>
           <label>Ulasan<textarea name="review" required rows={4} maxLength={2500} defaultValue={quote?.review} /></label>
@@ -162,7 +198,7 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
         {!hiddenPrice && orderMode === 'qris' && <MediaPicker label="Gambar QRIS" value={qris} onChange={setQris} notify={notify} />}
       </div></fieldset>
       <fieldset className="admin-form-section"><legend>Teknologi dan demo</legend><div className="admin-form">
-        <label>Teknologi (opsional)<textarea name="technologies" rows={3} maxLength={1500} defaultValue={item?.technologies?.join('\n')} />
+        <label>Teknologi (opsional)<textarea name="technologies" rows={3} maxLength={1500} value={technologies} onChange={event => setTechnologies(event.target.value)} />
           <small>Satu teknologi per baris, maksimal 25.</small></label>
         <label>Link demo (opsional)<input type="url" name="demo_url" maxLength={500} placeholder="https://" defaultValue={item?.demo_url} /></label>
         <div className="admin-fields">

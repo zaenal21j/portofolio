@@ -10,6 +10,7 @@ require __DIR__ . '/demo-access.php';
 require __DIR__ . '/sumopod.php';
 require __DIR__ . '/digital-delivery.php';
 require __DIR__ . '/visitor-stats.php';
+require __DIR__ . '/github-import.php';
 
 api_headers();
 
@@ -85,6 +86,7 @@ try {
             check_csrf();
         }
 
+        if ($path === 'admin/github-import' && $method === 'POST') send_json(github_repository_metadata());
         if ($path === 'admin/visitor-stats' && $method === 'GET') send_json(visitor_stats());
 
         if (str_starts_with($path, 'admin/digital-delivery')) {
