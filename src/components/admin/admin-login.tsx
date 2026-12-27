@@ -65,8 +65,10 @@ export function AdminLogin() {
 
   return <main className="admin-theme login-screen">
     <section className="admin-card login-card">
-      <div className="login-brand">{logo ? <Picture image={logo} className="admin-identity-logo" sizes="48px" /> : <BriefcaseBusiness size={28} aria-hidden="true" />}</div>
+      <header className="login-heading">
+      <div className={logo ? "login-brand login-brand-custom" : "login-brand"}>{logo ? <Picture image={logo} className="admin-identity-logo" sizes="48px" /> : <BriefcaseBusiness size={28} aria-hidden="true" />}</div>
       <h1>Portofolio Admin</h1><p>Masuk untuk mengelola konten portofolio.</p>
+      </header>
       {state === 'loading' && <StatusLine kind="loading">Memeriksa koneksi backend…</StatusLine>}
       {(state === 'setup' || state === 'error') && <>
         <StatusLine kind="error"><strong>{state === 'setup' ? 'Pemasangan diperlukan' : 'Koneksi gagal'}</strong><br />{error}</StatusLine>
@@ -81,7 +83,7 @@ export function AdminLogin() {
             {show ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}</button></div></label>
         <button className="admin-button primary" type="submit" disabled={busy}><LockKeyhole size={17} aria-hidden="true" />{busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>}
-      {state === 'ready' && googleLogin && <a className="admin-button plain" href="/api/auth/google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+      {state === 'ready' && googleLogin && <a className="admin-button plain login-google" href="/api/auth/google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
         <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.3c1.9-1.8 2.9-4.3 2.9-7.3Z"/>
         <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.3-2.5c-.9.6-2 .9-3.4.9a5.9 5.9 0 0 1-5.5-4H3.1v2.6A10 10 0 0 0 12 22Z"/>
         <path fill="#FBBC05" d="M6.5 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.4-2.6Z"/>
