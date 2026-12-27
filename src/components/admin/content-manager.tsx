@@ -2,7 +2,7 @@
 
 import { EnglishFields, itemEnglish, readEnglish, testimonialEnglish } from './english-fields';
 import { useState, type FormEvent } from 'react';
-import { Box, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
+import { Box, Copy, Pencil, Plus, Save, Star, Trash2 } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
 import { categories, type Category, type ImageRef, type Item, type OrderMode, type PageResult, type Testimonial } from '@/lib/types';
 import { rupiah } from '@/lib/whatsapp';
@@ -23,6 +23,8 @@ export function ContentManager({ mode, category, create, onCreateHandled, initia
   const [kind, setKind] = useState(category ?? '');
   const [page, setPage] = useState(1);
   const [editor, setEditor] = useState<Editor>();
+  const [copying, setCopying] = useState(false);
+  const [copyError, setCopyError] = useState('');
   const [remove, setRemove] = useState<Content>();
   const activeEditor = editor ?? (create ? { category } : undefined);
   const isItem = mode === 'items';
@@ -36,6 +38,22 @@ export function ContentManager({ mode, category, create, onCreateHandled, initia
     onCreateHandled();
   }
 
+  async function copyItem(item: Item) {
+    if (copying) return;
+    setCopying(true);
+    setCopyError('');
+    try {
+      const copy = await api<Item>(apiPath + '/' + item.id + '/duplicate', { method: 'POST' });
+      setEditor({ record: copy });
+      list.reload();
+      notify('Salinan tersimpan sebagai draf.');
+    } catch (failure) {
+      setCopyError(errorMessage(failure));
+    } finally {
+      setCopying(false);
+    }
+  }
+
   return <section className="admin-card manager">
     <header className="manager-heading"><Icon size={22} aria-hidden="true" /><div><h2>Kelola {label}</h2>
       <p>{isItem ? 'Kelola katalog produk dan layanan portofolio.' : 'Kelola ulasan dari klien atau pengguna.'}</p></div></header>
@@ -47,6 +65,7 @@ export function ContentManager({ mode, category, create, onCreateHandled, initia
         <option value="">Semua Status</option><option value="published">Terbit</option><option value="draft">Draf</option></select>
       <button type="button" className="admin-button primary" onClick={() => setEditor({ category })}><Plus size={18} aria-hidden="true" />Tambah {label}</button>
     </div>
+    {copyError && <StatusLine kind="error">{copyError}</StatusLine>}
     {list.data ? <>
       {list.data.rows.length ? <div className="table-wrap" tabIndex={0} aria-label={'Tabel ' + label}><table>
         <thead><tr><th scope="col">Nama</th><th scope="col">{isItem ? 'Kategori' : 'Rating'}</th><th scope="col">{isItem ? 'Harga' : 'Peran'}</th>
@@ -57,6 +76,10 @@ export function ContentManager({ mode, category, create, onCreateHandled, initia
           <td>{'price' in row ? (row.hide_price ? 'Konsultasi harga' : rupiah(row.discount_price ?? row.price)) : row.role || '—'}</td><td><Publication status={row.status} /></td><td><DateText date={row.created_at} /></td>
           <td><div className="inline-actions">
             <button type="button" className="icon-button" onClick={() => setEditor({ record: row })} aria-label={'Edit ' + ('title' in row ? row.title : row.name)}><Pencil size={17} aria-hidden="true" /></button>
+            {'title' in row && <button type="button" className="icon-button" disabled={copying}
+              onClick={() => void copyItem(row)} title={'Salin ' + label} aria-label={'Salin ' + row.title}>
+              <Copy size={17} aria-hidden="true" />
+            </button>}
             <button type="button" className="icon-button icon-danger" onClick={() => setRemove(row)} aria-label={'Hapus ' + ('title' in row ? row.title : row.name)}><Trash2 size={17} aria-hidden="true" /></button>
           </div></td>
         </tr>)}</tbody>

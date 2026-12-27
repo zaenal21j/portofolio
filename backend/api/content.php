@@ -494,6 +494,32 @@ SQL);
     });
 }
 
+function duplicate_item(array $admin, int $sourceId): array
+{
+    return transaction(function () use ($admin, $sourceId) {
+        $source = content_row('items', $sourceId, true);
+        $suffix = ' (Salinan)';
+        $title = mb_substr($source['title'], 0, 150 - mb_strlen($suffix)) . $suffix;
+        $english = read_english($source);
+        if (!empty($english->title)) {
+            $english->title = mb_substr($english->title, 0, 143) . ' (Copy)';
+        }
+        query("INSERT INTO items (
+            title, english, category, description, details, price, discount_price, hide_price,
+            order_mode, order_whatsapp, order_message, qris_media_id, technologies, demo_url,
+            demo_username, demo_password, demo_access, demo_accounts, status, media_id
+        ) SELECT ?, ?, category, description, details, price, discount_price, hide_price,
+            order_mode, order_whatsapp, order_message, qris_media_id, technologies, demo_url,
+            demo_username, demo_password, demo_access, demo_accounts, 'draft', media_id
+          FROM items WHERE id = ?", [$title, json_encode($english, JSON_THROW_ON_ERROR), $sourceId]);
+        $id = (int) db()->lastInsertId();
+        query('INSERT INTO item_gallery (item_id, media_id, position)
+            SELECT ?, media_id, position FROM item_gallery WHERE item_id = ?', [$id, $sourceId]);
+        audit($admin, 'create', 'items', $title);
+        return admin_item_placement(decorate_media_rows([content_row('items', $id)]))[0];
+    });
+}
+
 function delete_content(array $admin, string $type, int $id): array
 {
     transaction(function () use ($type, $id, $admin) {

@@ -101,6 +101,10 @@ try {
             if ($path === 'admin/digital-delivery/verify' && $method === 'POST') send_json(verify_digital_delivery($admin));
         }
 
+        if ($method === 'POST' && preg_match('~^admin/items/([1-9][0-9]{0,9})/duplicate$~D', $path, $matches)) {
+            send_json(duplicate_item($admin, (int) $matches[1]), 201);
+        }
+
         if (preg_match('~^admin/(items|testimonials)(?:/([1-9][0-9]{0,9}))?$~D', $path, $matches)) {
             $type = $matches[1];
             $id = isset($matches[2]) ? (int) $matches[2] : null;
