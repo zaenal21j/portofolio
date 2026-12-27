@@ -115,7 +115,11 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
       {value && <button className="admin-button plain" type="button" onClick={() => { setCropSource(value); setUpload(true); setOpen(true); }}>Crop foto</button>}
       {value && <button className="admin-button plain" type="button" onClick={() => onChange(null)}>Lepas</button>}</div>
     {open && <AdminDialog title={cropSource ? 'Crop foto' : upload ? 'Unggah gambar' : 'Pilih gambar dari galeri'} close={() => setOpen(false)}>
-      {upload ? <MediaUpload png={png} cropSource={cropSource} onCancel={() => { setCropSource(undefined); setUpload(false); }} onSaved={media => { onChange(media); setOpen(false); notify('Gambar diunggah ke galeri.'); }} /> : <>
+      {upload ? <MediaUpload png={png} cropSource={cropSource} onCancel={() => { setCropSource(undefined); setUpload(false); }} onSaved={(media, mode) => {
+        if (!mode || (mode === 'replace' && value?.id === media.id)) onChange(media);
+        setOpen(false);
+        notify(mode === 'replace' ? 'Hasil crop diterapkan pada gambar yang dipakai.' : mode === 'copy' ? 'Salinan crop disimpan ke galeri.' : 'Gambar diunggah ke galeri.');
+      }} /> : <>
         <div className="admin-toolbar"><SearchBox value={search} onChange={value => { setSearch(value); setPage(1); }} label="Cari media" />
           <button type="button" className="admin-button primary" onClick={() => setUpload(true)}><CloudUpload size={17} aria-hidden="true" />Unggah</button>
         </div>
@@ -132,14 +136,18 @@ export function MediaPicker({ label, value, onChange, png = false, notify }: {
 
 const cropRatios = { '1:1': 1, '4:3': 4 / 3, '16:9': 16 / 9, '3:2': 3 / 2, '4:5': 4 / 5, '9:16': 9 / 16 };
 
+type CropSaveMode = 'replace' | 'copy';
+
 export function MediaUpload({ existing, cropSource, png = false, onSaved, onCancel }: {
-  existing?: Media; cropSource?: ImageRef; png?: boolean; onSaved: (file: Media) => void; onCancel: () => void;
+  existing?: Media; cropSource?: ImageRef; png?: boolean; onSaved: (file: Media, mode?: CropSaveMode) => void; onCancel: () => void;
 }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
   const [preview, setPreview] = useState('');
   const [autoUpload, setAutoUpload] = useState(!existing && !cropSource);
   const [crop, setCrop] = useState(Boolean(cropSource));
+  const [saveMode, setSaveMode] = useState<CropSaveMode>('copy');
+  const canReplaceCrop = Boolean(cropSource && cropSource.id > 0);
   const sourceUrl = preview || cropSource?.url;
   const [ratio, setRatio] = useState<keyof typeof cropRatios | 'original' | 'free'>('original');
   const [frame, setFrame] = useState({ x: 0, y: 0, w: 1, h: 1 });
@@ -184,21 +192,24 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
 
   useEffect(() => () => { if (preview) URL.revokeObjectURL(preview); }, [preview]);
 
-  async function uploadFile(payload: FormData) {
+  async function uploadFile(payload: FormData, mode?: CropSaveMode) {
     const file = payload.get('file');
     if (file instanceof File && file.size === 0) payload.delete('file');
     if (file instanceof File && file.size > 5 * 1024 * 1024) { setError('Ukuran gambar maksimal 5 MB.'); setBusy(false); return; }
     setBusy(true); setError('');
     try {
-      const result = await api<Media>('admin/media' + (existing ? '/' + existing.id : ''), { method: 'POST', body: payload });
-      onSaved(result);
+      const mediaId = mode === 'replace' ? cropSource?.id : existing?.id;
+      const result = await api<Media>('admin/media' + (mediaId ? '/' + mediaId : ''), { method: 'POST', body: payload });
+      onSaved(result, mode);
     } catch (failure) { setError(errorMessage(failure)); setBusy(false); }
   }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     event.stopPropagation();
+    if (busy) return;
     const payload = new FormData(event.currentTarget);
+    const mode = cropSource ? (canReplaceCrop ? saveMode : 'copy') : undefined;
     if (crop && sourceUrl) {
       const photo = image.current;
       if (!photo || !cropReady) return;
@@ -217,11 +228,12 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
       context.drawImage(photo, frame.x * photo.naturalWidth, frame.y * photo.naturalHeight,
         width, height, 0, 0, output.width, output.height);
       setBusy(true);
-      const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, png ? 'image/png' : 'image/webp', .9));
+      const mime = png || (mode === 'replace' && cropSource?.mime === 'image/png') ? 'image/png' : 'image/webp';
+      const blob = await new Promise<Blob | null>(resolve => output.toBlob(resolve, mime, .9));
       if (!blob) { setError('Crop gambar gagal. Silakan coba lagi.'); setBusy(false); return; }
       payload.set('file', blob, blob.type === 'image/webp' ? 'gambar-crop.webp' : 'gambar-crop.png');
     }
-    await uploadFile(payload);
+    await uploadFile(payload, mode);
   }
 
   return <form className="admin-form" onSubmit={submit}>
@@ -285,8 +297,17 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
     {!existing && !crop && <label className="check-field"><input type="checkbox" checked={autoUpload} onChange={event => setAutoUpload(event.target.checked)} /> Unggah otomatis saat memilih file</label>}
     <label>Teks alternatif <input name="alt" required maxLength={200} defaultValue={existing?.alt ?? cropSource?.alt ?? (cropSource ? 'Foto produk' : '')} placeholder="Jelaskan isi gambar" /></label>
     <label>Teks alternatif Inggris (opsional)<input lang="en" name="alt_en" maxLength={200} defaultValue={existing?.alt_en ?? cropSource?.alt_en} /></label>
+    {canReplaceCrop && <fieldset className="admin-form-section" disabled={busy}>
+      <legend>Simpan hasil crop</legend>
+      <label className="check-field"><input type="radio" name="crop-save-mode" checked={saveMode === 'replace'}
+        onChange={() => setSaveMode('replace')} aria-describedby="crop-replace-help" /> Terapkan ke gambar yang dipakai</label>
+      <small id="crop-replace-help">Mengganti gambar di semua produk dan halaman yang memakai media ini.</small>
+      <label className="check-field"><input type="radio" name="crop-save-mode" checked={saveMode === 'copy'}
+        onChange={() => setSaveMode('copy')} aria-describedby="crop-copy-help" /> Simpan sebagai media baru</label>
+      <small id="crop-copy-help">Membuat salinan di Galeri / Media dan mempertahankan gambar asli.</small>
+    </fieldset>}
     <div className="admin-form-actions"><button className="admin-button plain" type="button" onClick={onCancel} disabled={busy}>Batal</button>
-      <button className="admin-button primary" type="submit" disabled={busy || Boolean(crop && sourceUrl && !cropReady)}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : cropSource ? 'Simpan Salinan Crop' : 'Simpan Media'}</button></div>
+      <button className="admin-button primary" type="submit" disabled={busy || Boolean(crop && sourceUrl && !cropReady)}><CloudUpload size={17} aria-hidden="true" />{busy ? 'Menyimpan…' : cropSource ? (canReplaceCrop && saveMode === 'replace' ? 'Terapkan Crop' : 'Simpan Salinan Crop') : 'Simpan Media'}</button></div>
   </form>;
 }
 

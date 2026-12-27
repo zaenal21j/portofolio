@@ -49,7 +49,7 @@ export function MediaManager({ create, onCreateHandled, initialSearch = '', noti
       <MediaUpload existing={editing === 'new' ? undefined : editing} onCancel={close} onSaved={() => { notify('Media disimpan.'); close(); result.reload(); }} />
     </AdminDialog>}
     {cropSource && <AdminDialog title="Crop Foto Galeri" close={close}>
-      <MediaUpload cropSource={cropSource} onCancel={close} onSaved={() => { notify('Salinan crop disimpan ke galeri.'); close(); result.reload(); }} />
+      <MediaUpload cropSource={cropSource} onCancel={close} onSaved={(_, mode) => { notify(mode === 'replace' ? 'Hasil crop diterapkan pada gambar yang dipakai.' : 'Salinan crop disimpan ke galeri.'); close(); result.reload(); }} />
     </AdminDialog>}
     {remove && <ConfirmDelete label={remove.name} onClose={() => setRemove(undefined)} onDelete={async () => {
       await api('admin/media/' + remove.id, { method: 'DELETE' }); notify('Media dihapus.'); result.reload();
