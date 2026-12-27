@@ -111,7 +111,8 @@ try {
                 send_json(save_content($admin, $type, null), 201);
             }
             if ($id !== null && $method === 'GET') {
-                send_json(decorate_media_rows([content_row($type, $id)])[0]);
+                $rows = decorate_media_rows([content_row($type, $id)]);
+                send_json($type === 'items' ? admin_item_placement($rows)[0] : $rows[0]);
             }
             if ($id !== null && $method === 'PUT') {
                 send_json(save_content($admin, $type, $id));

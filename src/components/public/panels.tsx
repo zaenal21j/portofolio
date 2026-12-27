@@ -79,12 +79,14 @@ export function Catalog({ data, services = false, animate, onDetail }: {
   const [filter, setFilter] = useState<Filter>('all');
   const [search, setSearch] = useState('');
   const query = search.trim().toLocaleLowerCase(language);
-  const items = data.items.filter(item => services ? item.category === 'service' :
+  const catalog = data.items.filter(item => item.show_in_catalog !== false)
+    .sort((a, b) => (a.catalog_order || Infinity) - (b.catalog_order || Infinity));
+  const items = (services ? data.items : catalog).filter(item => services ? item.category === 'service' :
     (filter === 'all' || item.category === filter) && [item.title, item.description, item.details].some(value => value.toLocaleLowerCase(language).includes(query)));
 
   return <>
     {!services && <div className="catalog-controls">
-      <CategoryFilter items={data.items} filter={filter} onChange={setFilter} animate={animate} scope="catalog-category" />
+      <CategoryFilter items={catalog} filter={filter} onChange={setFilter} animate={animate} scope="catalog-category" />
       <label className="catalog-search"><Search size={18} aria-hidden="true" />
         <input type="search" aria-label={t('Cari produk, karya, atau layanan')} value={search} onChange={e => setSearch(e.target.value)}
           placeholder={t('Cari produk, karya, atau layanan') + '…'} />

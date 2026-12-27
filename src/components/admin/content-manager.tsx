@@ -124,7 +124,9 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
     const fields = new FormData(event.currentTarget);
     const body = {
       ...Object.fromEntries(fields), english: readEnglish(fields, englishDefinitions), media_id: fieldId(image),
-      ...(isItem ? { demo_accounts: demoAccounts, gallery_ids: gallery.map(photo => photo.id), qris_media_id: fieldId(qris), hide_price: hiddenPrice, order_mode: orderMode } : {}),
+      ...(isItem ? {
+        show_in_catalog: fields.has('show_in_catalog'), show_in_slider: fields.has('show_in_slider'),
+        demo_accounts: demoAccounts, gallery_ids: gallery.map(photo => photo.id), qris_media_id: fieldId(qris), hide_price: hiddenPrice, order_mode: orderMode } : {}),
     };
     try {
       await api('admin/' + mode + (existing ? '/' + existing.id : ''), { body, method: existing ? 'PUT' : 'POST' });
@@ -167,6 +169,16 @@ function ContentForm({ mode, editor, notify, onClose, onSaved }: {
           </select></label>
         </div>
         {isItem ? <>
+          <fieldset className="admin-form-section">
+            <legend>Penempatan dan urutan</legend>
+            <div className="admin-fields">
+              <label className="check-field"><input type="checkbox" name="show_in_slider" defaultChecked={item?.show_in_slider ?? false} /> Tampil di slider utama</label>
+              <label>Urutan slider<input type="number" name="slider_order" min={0} max={50} defaultValue={item?.slider_order ?? 0} required /><small>1 untuk slide pertama. 0 mengikuti urutan saat ini atau masuk di akhir.</small></label>
+              <label className="check-field"><input type="checkbox" name="show_in_catalog" defaultChecked={item?.show_in_catalog ?? true} /> Tampil di katalog</label>
+              <label>Urutan katalog<input type="number" name="catalog_order" min={0} max={99999} defaultValue={item?.catalog_order ?? 0} required /><small>Angka kecil tampil lebih dulu. 0 mengikuti urutan bawaan.</small></label>
+            </div>
+            <small>Pengaturan ini berlaku untuk produk berstatus Terbit.</small>
+          </fieldset>
           <label>Deskripsi<textarea name="description" required rows={3} maxLength={2500} value={description} onChange={event => setDescription(event.target.value)} /></label>
           <label>Detail Produk atau Cakupan Layanan<textarea name="details" rows={3} maxLength={4000} defaultValue={item?.details} /></label>
         </> : <>

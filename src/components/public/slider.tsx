@@ -157,7 +157,7 @@ export function Slider({ heading, items, number, interval, animate, paused, load
             }
           }}
           onPointerLeave={() => { tiltX.set(0); tiltY.set(0); }}>
-          <button type="button" className="slide-image-button" aria-label={t('Detail') + ' ' + current.title} onClick={() => onDetail(current)}>
+          <button type="button" className={'slide-image-button' + (current.category === 'digital' ? ' slide-image-digital' : '')} aria-label={t('Detail') + ' ' + current.title} onClick={() => onDetail(current)}>
             <Picture image={current.image} preview={960} highPriority className="slide-picture" sizes="(max-width: 620px) 78vw, 480px" />
             <CategoryBadge category={current.category} />
             <span className="slide-detail-icon" aria-hidden="true"><Expand size={16} /></span>

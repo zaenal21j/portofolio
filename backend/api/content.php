@@ -106,6 +106,7 @@ function settings_data(): array
 function public_items(): array
 {
     $rows = decorate_media_rows(query("SELECT * FROM items WHERE status = 'published' ORDER BY FIELD(category, 'physical', 'digital', 'service'), id")->fetchAll());
+    $rows = decorate_catalog_placement($rows);
     $deliveryIds = delivery_installed() ? query('SELECT item_id FROM digital_delivery_products')->fetchAll(PDO::FETCH_COLUMN) : [];
     $deliveryIds = array_map('intval', $deliveryIds);
     foreach ($rows as &$row) {
@@ -265,6 +266,58 @@ function page_result(string $table, string $filter, array $params, string $colum
     return ['rows' => $rows, 'total' => $total, 'page' => $page, 'pages' => $pages];
 }
 
+function catalog_placement_installed(): bool
+{
+    return (bool) query("SELECT 1 FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'catalog_placement'")->fetchColumn();
+}
+
+function decorate_catalog_placement(array $rows): array
+{
+    $catalog = catalog_placement_installed()
+        ? array_column(query('SELECT item_id, visible, position FROM catalog_placement')->fetchAll(), null, 'item_id')
+        : [];
+    foreach ($rows as &$row) {
+        $entry = $catalog[$row['id']] ?? null;
+        $row['show_in_catalog'] = (bool) ($entry['visible'] ?? true);
+        $row['catalog_order'] = (int) ($entry['position'] ?? 0);
+    }
+    return $rows;
+}
+
+function admin_item_placement(array $rows): array
+{
+    $slides = query('SELECT item_id, active FROM featured ORDER BY position')->fetchAll();
+    $slider = [];
+    foreach ($slides as $index => $slide) {
+        $slider[$slide['item_id']] = ['show_in_slider' => (bool) $slide['active'], 'slider_order' => $index + 1];
+    }
+    $rows = decorate_catalog_placement($rows);
+    foreach ($rows as &$row) {
+        $row += $slider[$row['id']] ?? ['show_in_slider' => false, 'slider_order' => 0];
+    }
+    return $rows;
+}
+
+function save_item_slide(int $id, bool $active, int $position): void
+{
+    $slides = query('SELECT item_id, active FROM featured ORDER BY position')->fetchAll();
+    $previous = array_search($id, array_map('intval', array_column($slides, 'item_id')), true);
+    if (!$active && $previous === false) return;
+    if ($active && $previous !== false && (bool) $slides[$previous]['active']
+        && ($position === 0 || $position === $previous + 1)) return;
+    if ($previous !== false) array_splice($slides, $previous, 1);
+    if ($active) {
+        if (count($slides) >= 50) invalid('Slider dapat memuat maksimal 50 produk.');
+        array_splice($slides, $position > 0 ? $position - 1 : ($previous === false ? count($slides) : $previous),
+            0, [['item_id' => $id, 'active' => 1]]);
+    }
+    query('DELETE FROM featured');
+    foreach ($slides as $index => $slide) {
+        query('INSERT INTO featured (item_id, position, active) VALUES (?, ?, ?)',
+            [$slide['item_id'], $index + 1, $slide['active']]);
+    }
+}
+
 function list_content(string $type): array
 {
     $conditions = [];
@@ -284,6 +337,7 @@ function list_content(string $type): array
     }
     $result = page_result($type, $conditions ? ' WHERE ' . implode(' AND ', $conditions) : '', $params);
     $result['rows'] = decorate_media_rows($result['rows']);
+    if ($type === 'items') $result['rows'] = admin_item_placement($result['rows']);
     return $result;
 }
 
@@ -355,7 +409,27 @@ function content_row(string $type, int $id, bool $lock = false): array
 function save_content(array $admin, string $type, ?int $id): array
 {
     $input = payload();
+    if ($type === 'items' && array_key_exists('show_in_catalog', $input) && !catalog_placement_installed()) {
+        try {
+            db()->exec(<<<'SQL'
+CREATE TABLE IF NOT EXISTS catalog_placement (
+  item_id INT UNSIGNED PRIMARY KEY,
+  visible BOOLEAN NOT NULL DEFAULT TRUE,
+  position INT UNSIGNED NOT NULL DEFAULT 0,
+  CONSTRAINT catalog_placement_item FOREIGN KEY (item_id) REFERENCES items(id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+SQL);
+        } catch (PDOException $error) {
+            if (in_array($error->errorInfo[1] ?? null, [1044, 1142], true)) {
+                fail(403, 'CATALOG_PERMISSION', 'User MySQL memerlukan izin CREATE. Impor 009-catalog-placement.sql lewat phpMyAdmin.');
+            }
+            throw $error;
+        }
+    }
     return transaction(function () use ($type, $id, $input, $admin) {
+        $slider = $type === 'items' && array_key_exists('show_in_slider', $input)
+            ? field_bool($input, 'show_in_slider', 'Tampil di slider') : null;
+        if ($slider !== null) query('SELECT id FROM settings WHERE id = 1 FOR UPDATE')->fetchColumn();
         $values = content_input($type, $input);
         if ($type === 'items' && array_key_exists('demo_access', $input)) {
             $values['demo_access'] = field_choice($input, 'demo_access', 'Akses demo', ['direct', 'email']);
@@ -405,8 +479,18 @@ function save_content(array $admin, string $type, ?int $id): array
                 query('INSERT INTO item_gallery (item_id, media_id, position) VALUES (?, ?, ?)', [$id, $mediaId, $position]);
             }
         }
+        if ($slider !== null) {
+            save_item_slide($id, $slider, field_int($input, 'slider_order', 'Urutan slider', 0, 50));
+        }
+        if ($type === 'items' && array_key_exists('show_in_catalog', $input)) {
+            $visible = field_bool($input, 'show_in_catalog', 'Tampil di katalog');
+            $position = field_int($input, 'catalog_order', 'Urutan katalog', 0, 99999);
+            query('INSERT INTO catalog_placement (item_id, visible, position) VALUES (?, ?, ?)
+                ON DUPLICATE KEY UPDATE visible=VALUES(visible), position=VALUES(position)', [$id, (int) $visible, $position]);
+        }
         audit($admin, $action, $type, $values['title'] ?? $values['name']);
-        return decorate_media_rows([content_row($type, $id)])[0];
+        $rows = decorate_media_rows([content_row($type, $id)]);
+        return $type === 'items' ? admin_item_placement($rows)[0] : $rows[0];
     });
 }
 

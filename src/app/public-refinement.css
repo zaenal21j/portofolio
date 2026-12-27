@@ -90,20 +90,20 @@
   .portfolio-site .slider-block .filter-key { padding-inline: .55rem; }
 }
 
-/* Keep the featured preview square and fill it with the image. */
+/* Give featured screenshots a landscape preview. */
 .portfolio-site .slider-block .coverflow {
   height: auto;
   padding-block: .4rem .6rem;
 }
 .portfolio-site .slider-block .slide-current {
-  --featured-card-size: clamp(320px, 50svh, 460px);
+  --featured-card-size: clamp(340px, 62svh, 530px);
   width: min(59%, var(--featured-card-size));
   height: auto;
   grid-template-rows: auto auto;
 }
 .portfolio-site .slider-block .slide-image-button {
   height: auto;
-  aspect-ratio: 1;
+  aspect-ratio: 16 / 10;
   background: var(--accent-surface);
 }
 .portfolio-site .slider-block .slide-picture {
@@ -114,6 +114,7 @@
   object-fit: cover;
   object-position: center;
 }
+.portfolio-site .slider-block .slide-image-digital .slide-picture img { object-fit: contain; }
 .portfolio-site .slider-block .slide-side { height: 85%; }
 .portfolio-site .slider-block .slide-copy { padding: clamp(.7rem, 1.1vw, 1.1rem); }
 .portfolio-site .slider-block .slide-copy h2 {

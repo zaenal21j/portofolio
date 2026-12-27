@@ -16,6 +16,8 @@ export type OrderMode = 'whatsapp' | 'consultation' | 'qris' | 'sumopod';
 export type DemoAccount = { label: string; username: string; password: string };
 export type Item = {
   digital_delivery?: boolean;
+  show_in_slider?: boolean; slider_order?: number;
+  show_in_catalog?: boolean; catalog_order?: number;
   demo_access?: 'direct' | 'email'; demo_accounts?: DemoAccount[]; demo_email_available?: boolean;
   id: number; title: string; category: Category; description: string; details: string;
   discount_price?: number | null; hide_price?: boolean; order_mode?: OrderMode;
