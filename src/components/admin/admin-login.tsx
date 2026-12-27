@@ -26,8 +26,15 @@ export function AdminLogin() {
     const controller = new AbortController();
     api<Session & { google_login?: boolean }>('auth/session', { signal: controller.signal }).then(result => {
       setGoogleLogin(Boolean(result.google_login));
-      if (new URLSearchParams(location.search).has('google_error')) {
-        setError('Login Google gagal. Gunakan akun Gmail admin yang terdaftar atau masuk dengan kata sandi.');
+      const googleError = new URLSearchParams(location.search).get('google_error');
+      if (googleError) {
+        const messages: Record<string, string> = {
+          session: 'Sesi Google kedaluwarsa. Klik Masuk dengan Google untuk mencoba lagi.',
+          cancelled: 'Login Google dibatalkan atau akses ditolak.',
+          account: 'Email Google harus sama dengan email login admin yang aktif.',
+          provider: 'Google belum dapat menyelesaikan login. Periksa Client ID dan Client Secret di Pengaturan.',
+        };
+        setError(messages[googleError] ?? 'Login Google gagal. Silakan coba lagi.');
       }
       if (result.user) window.location.replace('/admin/');
       else setState('ready');
@@ -74,7 +81,12 @@ export function AdminLogin() {
             {show ? <EyeOff size={19} aria-hidden="true" /> : <Eye size={19} aria-hidden="true" />}</button></div></label>
         <button className="admin-button primary" type="submit" disabled={busy}><LockKeyhole size={17} aria-hidden="true" />{busy ? 'Memeriksa…' : 'Masuk'}</button>
       </form>}
-      {state === 'ready' && googleLogin && <a className="admin-button plain" href="/api/auth/google">Masuk dengan Google</a>}
+      {state === 'ready' && googleLogin && <a className="admin-button plain" href="/api/auth/google"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M21.6 12.2c0-.7-.1-1.4-.2-2H12v3.8h5.4a4.6 4.6 0 0 1-2 3v2.5h3.3c1.9-1.8 2.9-4.3 2.9-7.3Z"/>
+        <path fill="#34A853" d="M12 22c2.7 0 5-.9 6.7-2.5l-3.3-2.5c-.9.6-2 .9-3.4.9a5.9 5.9 0 0 1-5.5-4H3.1v2.6A10 10 0 0 0 12 22Z"/>
+        <path fill="#FBBC05" d="M6.5 13.9a6 6 0 0 1 0-3.8V7.5H3.1a10 10 0 0 0 0 9l3.4-2.6Z"/>
+        <path fill="#EA4335" d="M12 6.1c1.5 0 2.8.5 3.9 1.5l2.9-2.8A9.6 9.6 0 0 0 12 2a10 10 0 0 0-8.9 5.5l3.4 2.6a5.9 5.9 0 0 1 5.5-4Z"/>
+      </svg>Masuk dengan Google</a>}
       {state === 'ready' && demoLogin && demoIdentifier && demoPassword && <button type="button" className="admin-button plain" disabled={busy}
         onClick={() => void login({ identifier: demoIdentifier, password: demoPassword })}>
         <LockKeyhole size={17} aria-hidden="true" /> Masuk dengan akun demo

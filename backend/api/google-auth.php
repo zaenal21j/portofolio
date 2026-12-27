@@ -100,6 +100,8 @@ function google_login(bool $callback): never
 
     if (!$callback) {
         start_session('Lax');
+        // PHP only reissues the cookie when the session ID changes.
+        session_regenerate_id(true);
         $state = bin2hex(random_bytes(32));
         $verifier = bin2hex(random_bytes(32));
         $_SESSION['google_login'] = ['state' => $state, 'verifier' => $verifier, 'expires' => time() + 600];
@@ -117,10 +119,11 @@ function google_login(bool $callback): never
     $state = $_GET['state'] ?? null;
     $code = $_GET['code'] ?? null;
     if (!$pending || $pending['expires'] < time() || !is_string($state) || !hash_equals($pending['state'], $state)) {
-        header('Location: /admin/login/?google_error=1', true, 303);
+        header('Location: /admin/login/?google_error=session', true, 303);
         exit;
     }
     unset($_SESSION['google_login']);
+    $failure = isset($_GET['error']) ? 'cancelled' : 'provider';
     try {
         if (!is_string($code) || $code === '' || strlen($code) > 4096) {
             throw new RuntimeException('Missing Google authorization code.');
@@ -144,6 +147,7 @@ function google_login(bool $callback): never
         if (($identity['email_verified'] ?? false) !== true || !str_ends_with($email, '@gmail.com')) {
             throw new RuntimeException('Google identity is not an eligible Gmail account.');
         }
+        $failure = 'account';
         $admin = query('SELECT id, username, email, session_version FROM admins WHERE email = ? AND active = 1', [$email])->fetch();
         if (!$admin || strtolower($admin['email']) !== $email) {
             throw new RuntimeException('Google account is not registered as admin.');
@@ -152,7 +156,7 @@ function google_login(bool $callback): never
         establish_admin_session($admin);
         header('Location: /admin/', true, 303);
     } catch (Throwable) {
-        header('Location: /admin/login/?google_error=1', true, 303);
+        header('Location: /admin/login/?google_error=' . $failure, true, 303);
     }
     exit;
 }
