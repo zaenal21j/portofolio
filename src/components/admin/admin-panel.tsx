@@ -4,11 +4,12 @@ import { useSiteLogo } from '@/components/ui/site-logo';
 import { Picture } from '@/components/ui/picture';
 
 import { useCallback, useEffect, useState, type FormEvent } from 'react';
-import { ArrowUpRight, Box, BriefcaseBusiness, ChevronRight, Headphones, House, Images, Layers, LockKeyhole, LogOut, Menu, Monitor, Search, Settings, Star, UserRound, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, Box, BriefcaseBusiness, ChevronRight, Headphones, House, Images, Layers, LockKeyhole, LogOut, Menu, Monitor, Search, Settings, Star, UserRound, X } from 'lucide-react';
 import { api, errorMessage } from '@/lib/api';
 import type { Category, Session } from '@/lib/types';
 import { StatusLine } from '@/components/ui/status';
 import { DemoRequests } from './demo-requests';
+import { AdminGuide } from './guide';
 import { Dashboard } from './dashboard';
 import { ContentManager } from './content-manager';
 import { MediaManager } from './media-manager';
@@ -31,6 +32,7 @@ const sections = {
   settings: { label: 'Pengaturan', icon: Settings, description: 'Kelola identitas website dan preferensi tampilan.' },
   payments: { label: 'Pembayaran', icon: LockKeyhole, description: 'Konfigurasi Sumopod dan pantau transaksi.' },
   demoRequests: { label: 'Permintaan Demo', icon: Monitor, description: 'Riwayat permintaan akun demo lewat email.' },
+  guide: { label: 'Panduan', icon: BookOpen, description: 'Temukan langkah praktis untuk mengelola portofolio.' },
   security: { label: 'Keamanan', icon: LockKeyhole, description: 'Kelola kata sandi dan lihat riwayat perubahan.' },
 } as const;
 
@@ -41,7 +43,7 @@ const navigationGroups = [
   { label: 'Produk dan layanan', entries: ['items', 'physical', 'digital', 'service'] },
   { label: 'Konten website', entries: ['profile', 'featured', 'media', 'testimonials'] },
   { label: 'Transaksi dan permintaan', entries: ['payments', 'demoRequests'] },
-  { label: 'Pengaturan dan akun', entries: ['settings', 'security'] },
+  { label: 'Pengaturan dan akun', entries: ['settings', 'security', 'guide'] },
 ] as const satisfies readonly { label: string; entries: readonly Section[] }[];
 
 
@@ -176,6 +178,7 @@ export function AdminPanel() {
           {section === 'profile' && <ProfileManager notify={notify} />}
           {section === 'featured' && <SliderManager notify={notify} />}
           {section === 'settings' && <SettingsManager notify={notify} />}
+          {section === 'guide' && <AdminGuide />}
           {section === 'visitors' && <VisitorStatsPanel />}
           {section === 'payments' && <div className="settings-stack"><DigitalDelivery /><SumopodSettings /></div>}
           {section === 'demoRequests' && <DemoRequests />}
