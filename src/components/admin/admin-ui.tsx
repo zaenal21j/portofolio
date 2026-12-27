@@ -212,9 +212,12 @@ export function MediaUpload({ existing, cropSource, png = false, onSaved, onCanc
       <div className="media-crop-preview"><canvas ref={canvas} aria-label="Hasil crop" /></div>
       <div className="media-crop-controls">
       <label>Rasio foto<select value={ratio} onChange={event => {
-        setCropReady(false);
-        setError('');
-        setRatio(event.target.value as typeof ratio);
+        const nextRatio = event.target.value as typeof ratio;
+        if (nextRatio !== ratio) {
+          setCropReady(false);
+          setError('');
+          setRatio(nextRatio);
+        }
       }}>
         <option value="original">Rasio asli</option>
         {Object.keys(cropRatios).map(value => <option key={value}>{value}</option>)}
